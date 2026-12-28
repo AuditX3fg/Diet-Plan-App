@@ -1,8 +1,9 @@
 import { createClient } from '@supabase/supabase-js'
 import type { AccountUpdateInput, UserAccount } from '../types'
 
-const defaultSupabaseUrl = 'https://wxyrmynixsojofxtpfqi.supabase.co'
-const defaultPublishableKey = 'sb_publishable_hJ0TwMjeHZq9pZ0zZlfeHg_tdUNQi8f'
+const defaultSupabaseUrl = 'https://tawazon.2-24-42-211.sslip.io'
+// Public (anon) key: safe in the app, it can only be used with signed upload links.
+const defaultPublishableKey = 'eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJyb2xlIjogImFub24iLCAiaXNzIjogInN1cGFiYXNlIiwgImlhdCI6IDE3OTg0Nzc0MzUsICJleHAiOiAyMTEzODM3NDM1fQ.aW-7nuLXPpUsale0fuocVuIV3R7ZlKTDkkfS-_AYbMU'
 const baseUrl = (import.meta.env.VITE_ACCOUNT_API_URL || import.meta.env.VITE_RECOVERY_API_URL || `${defaultSupabaseUrl}/functions/v1/tawazon-api`).trim().replace(/\/$/, '')
 const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || defaultSupabaseUrl).trim().replace(/\/$/, '')
 const supabasePublishableKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || defaultPublishableKey).trim()

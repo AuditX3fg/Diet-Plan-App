@@ -1,6 +1,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.57.4'
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
+// Address used in links sent to the apps, when it differs from the one used inside the server.
+const publicSupabaseUrl = (Deno.env.get('SUPABASE_PUBLIC_URL') || supabaseUrl).replace(/\/$/, '')
 const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
 const publishableKey = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
 const resendApiKey = Deno.env.get('RESEND_API_KEY') ?? ''
@@ -100,6 +102,10 @@ function json(status: number, body: unknown) {
       'X-Content-Type-Options': 'nosniff',
     },
   })
+}
+
+function publicLink(url: string) {
+  return url.startsWith(supabaseUrl) ? `${publicSupabaseUrl}${url.slice(supabaseUrl.length)}` : url
 }
 
 function normalize(value: unknown) {
@@ -621,7 +627,7 @@ async function prepareVideoUpload(userId: string, body: Record<string, unknown>)
     await admin.from('tawazon_training_videos').delete().eq('id', id).eq('user_id', userId)
     throw uploadError ?? new Error('Could not prepare the upload.')
   }
-  return { video: videoPayload(inserted as VideoRow), upload: { path: upload.path, token: upload.token, signedUrl: upload.signedUrl } }
+  return { video: videoPayload(inserted as VideoRow), upload: { path: upload.path, token: upload.token, signedUrl: publicLink(upload.signedUrl) } }
 }
 
 async function completeVideoUpload(userId: string, videoId: string) {
@@ -683,7 +689,7 @@ async function videoPlayback(userId: string, videoId: string) {
   const expiresIn = 60 * 60
   const { data, error: signError } = await admin.storage.from(bucket).createSignedUrl((video as VideoRow).object_path, expiresIn)
   if (signError || !data) throw signError ?? new Error('Could not create the playback URL.')
-  return { url: data.signedUrl, expiresAt: new Date(Date.now() + expiresIn * 1000).toISOString() }
+  return { url: publicLink(data.signedUrl), expiresAt: new Date(Date.now() + expiresIn * 1000).toISOString() }
 }
 
 function apiPath(url: URL) {
