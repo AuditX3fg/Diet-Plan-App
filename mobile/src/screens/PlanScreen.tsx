@@ -1,17 +1,23 @@
 import { useState } from 'react'
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import type { AppTheme } from '../theme'
-import type { AppData, DietMealId, MealGroup } from '../types'
+import type { AppData, DietMealId, MealGroup, MealOption } from '../types'
 import { fruits } from '../data'
 import { Card, ProgressBar, ScreenScroll, SecondaryButton, SectionHeader } from '../components/ui'
 import { MealImage } from '../components/MealImage'
+import { MealPhotoModal } from '../components/MealPhotoModal'
+import { VideoModal } from '../components/VideoModal'
+import { mealImages } from '../mealImages'
 import { buildWeekIds, formatPortion, getNutritionTotals, shortDayLabel } from '../utils/nutrition'
 import { fruitAmount, fruitName, tr } from '../i18n'
+
+const hasPhoto = (option: MealOption) => Boolean(!option.isImported && option.imageKey && mealImages[option.imageKey])
 
 export function PlanScreen({ data, groups, theme, onChangeData }: { data: AppData; groups: MealGroup[]; theme: AppTheme; onChangeData: (next: AppData) => void }) {
   const days = buildWeekIds()
   const [selectedDay, setSelectedDay] = useState(days[0])
+  const [playing, setPlaying] = useState<MealOption | null>(null)
   const language = data.language
   const daySelections = data.selections[selectedDay]
   const selectedFruits = data.fruitMap[selectedDay] ?? []
@@ -71,9 +77,8 @@ export function PlanScreen({ data, groups, theme, onChangeData }: { data: AppDat
                 <Text numberOfLines={2} style={[styles.optionName, { color: theme.text }]}>{language === 'ar' ? option.name : option.nameEn}</Text>
                 <Text numberOfLines={2} style={[styles.optionDescription, { color: theme.muted }]}>{language === 'ar' ? option.description : option.descriptionEn}</Text>
                 <View style={styles.optionMacros}><Text style={{ color: theme.muted }}>P {option.protein}g</Text><Text style={{ color: theme.muted }}>C {option.carbs}g</Text><Text style={{ color: theme.muted }}>F {option.fat}g</Text></View>
-                {option.videoUrl || option.recipeUrl ? <View style={styles.resourceLinks}>
-                  {option.videoUrl ? <Pressable onPress={() => void Linking.openURL(option.videoUrl!)} style={[styles.videoLink, { backgroundColor: theme.primary }]}><Text style={styles.videoLinkText}>{tr(language, '▶ Watch meal video', '▶ شاهد فيديو الوجبة')}</Text></Pressable> : null}
-                  {option.recipeUrl ? <Pressable onPress={() => void Linking.openURL(option.recipeUrl!)}><Text style={[styles.recipeLink, { color: theme.primary }]}>{tr(language, 'Open recipe ↗', 'فتح الوصفة ↗')}</Text></Pressable> : null}
+                {option.videoUrl || hasPhoto(option) ? <View style={styles.resourceLinks}>
+                  <Pressable onPress={() => setPlaying(option)} accessibilityRole="button" style={[styles.videoLink, { backgroundColor: theme.primary }]}><Text style={styles.videoLinkText}>{option.videoUrl ? tr(language, '▶ Watch meal video', '▶ شاهد فيديو الوجبة') : tr(language, 'View dish', 'شاهد الطبق')}</Text></Pressable>
                 </View> : <View style={styles.recipeSpacer} />}
                 <View style={[styles.portionControl, { backgroundColor: selected ? theme.primarySoft : theme.surfaceAlt }]}>
                   <Pressable onPress={() => setPortion(group.id, option.id, portion - 0.25)} style={styles.portionButton}><Text style={[styles.portionButtonText, { color: selected ? theme.primary : theme.muted }]}>−</Text></Pressable>
@@ -85,6 +90,9 @@ export function PlanScreen({ data, groups, theme, onChangeData }: { data: AppDat
           </ScrollView>
         </View>
       ))}
+
+      {playing?.videoUrl ? <VideoModal title={language === 'ar' ? playing.name : playing.nameEn} uri={playing.videoUrl} closeLabel={tr(language, 'Close video', 'إغلاق الفيديو')} theme={theme} onClose={() => setPlaying(null)} /> : null}
+      {playing && !playing.videoUrl && playing.imageKey && hasPhoto(playing) ? <MealPhotoModal title={language === 'ar' ? playing.name : playing.nameEn} imageKey={playing.imageKey} closeLabel={tr(language, 'Close', 'إغلاق')} theme={theme} onClose={() => setPlaying(null)} /> : null}
 
       <View style={styles.fruitSection}>
         <SectionHeader
@@ -157,7 +165,6 @@ const styles = StyleSheet.create({
   resourceLinks: { minHeight: 30, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
   videoLink: { minHeight: 29, paddingHorizontal: 10, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   videoLinkText: { color: '#fff', fontSize: 9, fontWeight: '900' },
-  recipeLink: { fontSize: 10, fontWeight: '900' },
   recipeSpacer: { height: 13 },
   portionControl: { marginTop: 'auto', height: 52, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   portionButton: { width: 50, height: 52, alignItems: 'center', justifyContent: 'center' },

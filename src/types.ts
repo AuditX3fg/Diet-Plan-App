@@ -20,7 +20,6 @@ export interface MealOption {
   glyph: string
   imageUrl?: string
   isImported?: boolean
-  recipeUrl?: string
   videoUrl?: string
 }
 

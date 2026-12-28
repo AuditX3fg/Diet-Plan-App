@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from 'react'
-import { ArrowRightLeft, Cloud, Dumbbell, ExternalLink, HeartPulse, LoaderCircle, PlayCircle, ShieldCheck, Sparkles, Timer, Trash2, TrendingUp, Upload, X } from 'lucide-react'
+import { ArrowRightLeft, Cloud, Dumbbell, HeartPulse, LoaderCircle, PlayCircle, ShieldCheck, Sparkles, Timer, Trash2, TrendingUp, Upload, X } from 'lucide-react'
 import { aliTrainingDays, hasAssignedTrainingLibrary, type TrainingDayDefinition } from '../aliTraining'
 import { sportOptions } from '../data'
 import { tr } from '../i18n'
@@ -253,7 +253,7 @@ export function WorkoutsPage({ account, profile, preference, onPreferenceChange,
           return (
             <article key={day} className={isRest ? 'workout-day card-surface rest' : 'workout-day card-surface'}>
               <div className="workout-day-head"><span>{isRest ? '🌿' : sportOptions.find((item) => item.id === preference)?.glyph}</span><div><small>{tr(day, daysEn[index])}</small><b>{isRest ? tr('راحة واستشفاء', 'Rest and recovery') : `${tr('الجلسة', 'Session')} ${toArabicNumber(sessionIndex + 1)}`}</b></div><em><Timer size={13} /> {isRest ? tr('نشاط خفيف', 'Light activity') : tr('٣٠–٦٠ د', '30–60 min')}</em></div>
-              {isRest ? <p className="rest-copy">{tr('مشي خفيف، تمدد، ونوم كافٍ لمساعدة الجسم على التعافي.', 'Take an easy walk, stretch, and get enough sleep to support recovery.')}</p> : <ul>{localizedExercises.map((exercise) => <li key={exercise}><span><Sparkles size={13} /> {exercise}</span><a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${exercise} proper form`)}`} target="_blank" rel="noreferrer" aria-label={`${tr('شرح', 'How to perform')} ${exercise}`}><ExternalLink size={13} /></a></li>)}</ul>}
+              {isRest ? <p className="rest-copy">{tr('مشي خفيف، تمدد، ونوم كافٍ لمساعدة الجسم على التعافي.', 'Take an easy walk, stretch, and get enough sleep to support recovery.')}</p> : <ul>{localizedExercises.map((exercise) => <li key={exercise}><span><Sparkles size={13} /> {exercise}</span></li>)}</ul>}
             </article>
           )
         })}

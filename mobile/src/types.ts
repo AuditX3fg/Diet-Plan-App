@@ -22,7 +22,6 @@ export interface MealOption {
   color: string
   glyph: string
   imageKey?: string
-  recipeUrl?: string
   videoUrl?: string
   isImported?: boolean
 }

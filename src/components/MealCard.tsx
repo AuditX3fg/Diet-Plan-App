@@ -1,8 +1,10 @@
-import { Check, ChevronDown, Clock3, ExternalLink, Flame, Minus, PlayCircle, Plus } from 'lucide-react'
-import type { MealGroup, MealSelection } from '../types'
+import { useState } from 'react'
+import { Check, ChevronDown, Clock3, Flame, Minus, PlayCircle, Plus, ZoomIn } from 'lucide-react'
+import type { MealGroup, MealOption, MealSelection } from '../types'
 import { mealDescription, mealName, mealTitle, tr } from '../i18n'
 import { formatPortion, getMealItems, getMealTotals, toArabicNumber } from '../utils'
 import { MealThumbnail } from './MealThumbnail'
+import { MealMediaDialog } from './MealMediaDialog'
 
 interface MealCardProps {
   meal: MealGroup
@@ -15,6 +17,7 @@ interface MealCardProps {
 export function MealCard({ meal, selections, open, onToggle, onPortionChange }: MealCardProps) {
   const selectedItems = getMealItems(meal, selections)
   const totals = getMealTotals(meal, selections)
+  const [playing, setPlaying] = useState<MealOption | null>(null)
   const firstSelected = selectedItems[0]?.option
   const selectedLabel = selectedItems.map(({ option, portion }) => `${formatPortion(portion)}× ${mealName(option)}`).join(' + ')
 
@@ -58,8 +61,9 @@ export function MealCard({ meal, selections, open, onToggle, onPortionChange }: 
                   </button>
                   <div className="food-option-footer">
                     <span className="option-resource-links">
-                      {option.videoUrl ? <a className="meal-video-link" href={option.videoUrl} target="_blank" rel="noopener noreferrer"><PlayCircle size={13} /> {tr('شاهد الفيديو', 'Watch video')}</a> : null}
-                      {option.recipeUrl ? <a className="recipe-link" href={option.recipeUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={12} /> {tr('الوصفة', 'Recipe')}</a> : null}
+                      {option.videoUrl
+                        ? <button type="button" className="meal-video-link" onClick={() => setPlaying(option)} aria-label={`${tr('شاهد فيديو', 'Watch video:')} ${mealName(option)}`}><PlayCircle size={13} /> {tr('شاهد الفيديو', 'Watch video')}</button>
+                        : option.imageUrl?.endsWith('.webp') ? <button type="button" className="meal-video-link" onClick={() => setPlaying(option)} aria-label={`${tr('شاهد طبق', 'View dish:')} ${mealName(option)}`}><ZoomIn size={13} /> {tr('شاهد الطبق', 'View dish')}</button> : null}
                     </span>
                     {active && (
                       <div className="portion-control" aria-label={tr(`حصة ${mealName(option)}`, `${mealName(option)} portion`)}>
@@ -75,6 +79,7 @@ export function MealCard({ meal, selections, open, onToggle, onPortionChange }: 
           </div>
         </div>
       )}
+      {playing ? <MealMediaDialog title={mealName(playing)} videoUrl={playing.videoUrl} imageUrl={playing.imageUrl} onClose={() => setPlaying(null)} /> : null}
     </article>
   )
 }

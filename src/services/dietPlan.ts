@@ -1,3 +1,4 @@
+import { playableVideoUrl } from '../mealVideos'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { mealGroups as catalogueMealGroups } from '../data'
 import type { DietMealId, ImportedDietMeal, ImportedDietPlan, MealGroup } from '../types'
@@ -217,7 +218,7 @@ export function buildMealGroups(plan?: ImportedDietPlan): MealGroup[] {
         glyph: group.options[0].glyph,
         imageUrl: `${import.meta.env.BASE_URL}meal-images/${group.id}.svg`,
         isImported: true,
-        videoUrl: safeExternalUrl(imported.videoUrl),
+        videoUrl: playableVideoUrl(imported.videoUrl),
       }, ...group.options],
     }
   })

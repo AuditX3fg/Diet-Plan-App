@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'tawazon-pwa-2026-08-03-2'
+const CACHE_VERSION = 'tawazon-pwa-2026-12-28-1'
 const APP_ROOT = new URL('./', self.registration.scope).href
 const APP_SHELL = [
   APP_ROOT,
@@ -26,6 +26,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
 
   if (request.method !== 'GET' || url.origin !== self.location.origin) return
+  // Videos stream in parts, which the offline copy cannot store.
+  if (request.headers.has('range')) return
 
   if (request.mode === 'navigate') {
     event.respondWith(

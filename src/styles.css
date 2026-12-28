@@ -355,15 +355,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid rgba(31, 107, 87,
 .options-heading > div { display: flex; flex-direction: column; }
 .options-heading b { font-size: 13px; }
 .options-heading span { color: var(--muted); font-size: 9px; }
-.option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.food-option { position: relative; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--text); }
+.option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 8px; }
+.food-option { container-type: inline-size; position: relative; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--text); }
 .food-option-main { width: 100%; min-height: 138px; padding: 12px; display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 10px; border: 0; background: transparent; color: var(--text); text-align: right; cursor: pointer; }
 .food-option:hover, .food-option.active { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 .food-option.active { background: color-mix(in srgb, var(--accent-soft) 52%, var(--surface)); }
 .food-thumb { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 15px; font-size: 26px; }
 .food-thumb, .timeline-thumb, .week-meal-thumb { overflow: hidden; }
 .food-copy { min-width: 0; display: flex; flex-direction: column; }
-.food-copy b { overflow: hidden; font-size: 11px; white-space: nowrap; text-overflow: ellipsis; }
+.food-copy b { overflow-wrap: anywhere; font-size: 14px; line-height: 18px; }
 .food-copy > small { overflow: hidden; margin: 5px 0 7px; display: -webkit-box; color: var(--muted); font-size: 16px; line-height: 21px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .macro-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; color: var(--muted); font-size: 15px; line-height: 20px; }
 .macro-row i { width: 4px; height: 4px; border-radius: 50%; background: var(--muted); }
@@ -372,10 +372,30 @@ button:focus-visible, input:focus-visible { outline: 3px solid rgba(31, 107, 87,
 .option-check { position: absolute; left: 7px; top: 7px; width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); background: var(--surface); }
 .food-option.active .option-check { border-color: var(--accent); color: white; background: var(--accent); }
 .food-option-footer { min-height: 52px; padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface-soft) 55%, var(--surface)); }
-.recipe-link { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-size: 14px; font-weight: 700; text-decoration: none; }
 .option-resource-links { min-width: 0; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 7px; }
-.meal-video-link { padding: 6px 8px; display: inline-flex; align-items: center; gap: 4px; border-radius: 8px; color: #fff; background: var(--accent); font-size: 14px; font-weight: 800; text-decoration: none; }
+/* The card follows its own width, so it also fits in two columns beside the summary. */
+@container (max-width: 380px) {
+  .food-option-main { grid-template-columns: 64px minmax(0, 1fr); align-items: start; }
+  .food-thumb { grid-column: 1; grid-row: 1 / span 2; width: 64px; height: 64px; }
+  .food-copy { grid-column: 2; grid-row: 1; }
+  .option-cal { grid-column: 2; grid-row: 2; align-items: baseline; justify-self: start; flex-flow: row wrap; gap: 0 6px; margin-top: 4px; }
+  .option-cal small { max-width: none; }
+}
+.meal-video-link { border: 0; font-family: inherit; cursor: pointer; padding: 6px 8px; display: inline-flex; align-items: center; gap: 4px; border-radius: 8px; color: #fff; background: var(--accent); font-size: 14px; font-weight: 800; text-decoration: none; }
 .meal-video-link:hover { filter: brightness(1.08); }
+.video-dialog { width: min(920px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 18px; color: var(--text); background: var(--surface); }
+.video-dialog::backdrop { background: rgba(8, 18, 14, .72); }
+.video-dialog-body { padding: 14px; }
+.video-dialog-head { margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.video-dialog-head b { min-width: 0; overflow: hidden; font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
+.video-dialog-head button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; color: inherit; background: var(--surface-soft); cursor: pointer; }
+.video-dialog video { width: 100%; max-height: calc(100dvh - 130px); aspect-ratio: 16 / 9; display: block; border-radius: 12px; background: #0d1512; object-fit: contain; }
+.video-dialog.photo { width: min(448px, calc(100vw - 24px), calc(100dvh - 104px)); }
+.meal-photo-frame { width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 12px; background: var(--surface-soft); }
+.meal-photo-frame img { width: 100%; height: 100%; display: block; object-fit: cover; transform: scale(1.05); }
+@media (prefers-reduced-motion: no-preference) { .meal-photo-frame img { animation: meal-photo-zoom 9s ease-in-out infinite alternate; } }
+@keyframes meal-photo-zoom { from { transform: scale(1.05); } to { transform: scale(1.28) translate(-1.5%, 1.5%); } }
+.video-dialog-error { margin: 0; padding: 32px 16px; text-align: center; }
 .portion-control { display: inline-grid; grid-template-columns: 38px minmax(94px, auto) 38px; align-items: center; overflow: hidden; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 11px; background: var(--surface); }
 .portion-control button { width: 38px; height: 38px; display: grid; place-items: center; border: 0; color: var(--accent); background: transparent; cursor: pointer; }
 .portion-control button:hover { background: var(--accent-soft); }
@@ -984,7 +1004,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid rgba(31, 107, 87,
 }
 
 @media print {
-  .sidebar, .topbar, .bottom-nav, .plan-intro, .day-strip, .plan-tools, .preset-list, .meal-options, .recipe-link, .meal-video-link { display: none !important; }
+  .sidebar, .topbar, .bottom-nav, .plan-intro, .day-strip, .plan-tools, .preset-list, .meal-options, .meal-video-link { display: none !important; }
   .main-area { margin: 0 !important; }
   .page-wrap { padding: 0; }
   .plan-layout { grid-template-columns: 1fr 260px; }

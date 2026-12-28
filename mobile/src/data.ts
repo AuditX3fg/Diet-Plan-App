@@ -1,6 +1,6 @@
 import type { FruitOption, HabitId, MealGroup, SportPreference } from './types'
 
-type RawMeal = [id: string, name: string, nameEn: string, calories: number, protein: number, carbs: number, recipeUrl?: string]
+type RawMeal = [id: string, name: string, nameEn: string, calories: number, protein: number, carbs: number]
 
 const groupStyle = {
   breakfast: { color: '#f2c879', glyph: '🍳' },
@@ -10,7 +10,7 @@ const groupStyle = {
 } as const
 
 function makeOptions(group: keyof typeof groupStyle, rows: RawMeal[]) {
-  return rows.map(([id, name, nameEn, calories, protein, carbs, recipeUrl]) => ({
+  return rows.map(([id, name, nameEn, calories, protein, carbs]) => ({
     id,
     name,
     nameEn,
@@ -23,7 +23,6 @@ function makeOptions(group: keyof typeof groupStyle, rows: RawMeal[]) {
     color: groupStyle[group].color,
     glyph: groupStyle[group].glyph,
     imageKey: id,
-    recipeUrl,
   }))
 }
 
@@ -31,9 +30,9 @@ export const mealGroups: MealGroup[] = [
   {
     id: 'breakfast', title: 'الفطور', titleEn: 'Breakfast', subtitle: 'بداية مشبعة ليوم متوازن', subtitleEn: 'A satisfying start to a balanced day', time: '٨:٣٠ ص', timeEn: '8:30 AM',
     options: makeOptions('breakfast', [
-      ['cottage-pancake', 'بانكيك قريشة', 'Cottage cheese pancakes', 350, 28, 33, 'https://www.instagram.com/reel/CytSYzCqTdE/'],
+      ['cottage-pancake', 'بانكيك قريشة', 'Cottage cheese pancakes', 350, 28, 33],
       ['labneh-toast', 'توست حبوب كاملة مع لبنة', 'Whole-grain toast with labneh', 290, 19, 40],
-      ['takwira', 'تقويرة لحمة مدقوقة', 'Ground beef pita', 420, 33, 30, 'https://www.instagram.com/reel/Cy823GvIuvZ/'],
+      ['takwira', 'تقويرة لحمة مدقوقة', 'Ground beef pita', 420, 33, 30],
       ['eggs', 'بيض مع خبز حبوب كاملة', 'Eggs with whole-grain bread', 360, 30, 26],
       ['foul', 'فول مدمس مع خبز وخضار', 'Fava beans with pita and vegetables', 400, 25, 33],
       ['turkey-toast', 'توست حبش مدخن وجبنة', 'Smoked turkey and cheese toast', 360, 28, 26],

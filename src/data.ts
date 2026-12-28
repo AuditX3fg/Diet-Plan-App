@@ -1,6 +1,6 @@
 import type { FruitOption, HabitId, MealGroup, SportPreference } from './types'
 
-type RawOption = [id: string, name: string, calories: number, protein: number, carbs: number, recipeUrl?: string]
+type RawOption = [id: string, name: string, calories: number, protein: number, carbs: number]
 
 const englishMealNames: Record<string, string> = {
   'cottage-pancake': 'Cottage cheese pancakes',
@@ -75,7 +75,7 @@ const palettes = {
 
 function options(group: keyof typeof palettes, rows: RawOption[]) {
   const [color, glyph] = palettes[group]
-  return rows.map(([id, name, calories, protein, carbs, recipeUrl]) => ({
+  return rows.map(([id, name, calories, protein, carbs]) => ({
     id,
     name,
     nameEn: englishMealNames[id] ?? name,
@@ -88,7 +88,6 @@ function options(group: keyof typeof palettes, rows: RawOption[]) {
     color,
     glyph,
     imageUrl: `${import.meta.env.BASE_URL}meal-images/items/${id}.webp`,
-    recipeUrl,
   }))
 }
 
@@ -102,15 +101,15 @@ export const mealGroups: MealGroup[] = [
     time: '٨:٣٠ ص',
     timeEn: '8:30 AM',
     options: options('breakfast', [
-      ['cottage-pancake', 'بانكيك قريشة', 350, 28, 33, 'https://www.instagram.com/reel/CytSYzCqTdE/?igsh=aHdka3ZxMmt1b2Z2'],
+      ['cottage-pancake', 'بانكيك قريشة', 350, 28, 33],
       ['labneh-toast', '٢ توست أو ربطة خبز (تنور/أسمر/قمحة كاملة) + ١٥٠غ لبنة', 290, 19, 40],
-      ['takwira', 'تقويرة لحمة مدقوقة', 420, 33, 30, 'https://www.instagram.com/reel/Cy823GvIuvZ/?igsh=cXFlbGNhNHhubDZi'],
+      ['takwira', 'تقويرة لحمة مدقوقة', 420, 33, 30],
       ['eggs', 'بيض مسلوق أو مقلي بمسحة زيت زيتون + رغيف خبز أسمر/شوفان (أو ٢ توست) + حبة بندورة', 360, 30, 26],
       ['foul', 'علبة فول مدمس ٤٠٠غ + رغيف تنور مع جميع الخضار', 400, 25, 33],
       ['turkey-toast', '١٠٠غ حبش مدخن + ٢ توست (تنور/أسمر/قمحة كاملة) + حبتان قشقوان', 360, 28, 26],
       ['cottage-honey', '٢٥٠غ قريشة + ملعقة كبيرة عسل وفريز', 320, 20, 25],
-      ['tiktok-pancake', 'بانكيك تيك توك', 325, 17, 50, 'https://www.instagram.com/reel/Cr1BAHpRtk5/?igsh=MXR6Z2R6NTFrdnF0Zg=='],
-      ['tiktok-omelette', 'عجة التيك توك', 350, 20, 20, 'https://www.instagram.com/reel/CsHCX3XMCyi/?igsh=anBneWlscWh0ZDBr'],
+      ['tiktok-pancake', 'بانكيك تيك توك', 325, 17, 50],
+      ['tiktok-omelette', 'عجة التيك توك', 350, 20, 20],
     ]),
   },
   {
@@ -122,18 +121,18 @@ export const mealGroups: MealGroup[] = [
     time: '١١:٣٠ ص',
     timeEn: '11:30 AM',
     options: options('snack', [
-      ['qatayef', 'قطايف للدايت', 350, 28, 17, 'https://www.instagram.com/reel/DHJna0wCRDq/?igsh=MXJiYW5lNTIwMzlldQ=='],
-      ['mafrookeh', 'مفروكة', 370, 18, 35, 'https://www.instagram.com/reel/DHHHJc5CaJa/?igsh=MXRmYW9hb2YzNzA4eg=='],
-      ['diet-soup', 'شوربة دايت', 320, 40, 50, 'https://www.instagram.com/reel/C2pvHsHilqt/?igsh=MTJpbWliNHpxN3hneg=='],
-      ['rice-halawa', 'حلاوة الرز', 280, 12, 25, 'https://www.instagram.com/reel/C1XXTcRCsRd/?igsh=OTNncDE3aWxsYzVj'],
-      ['healthy-dessert', 'تحلية للدايت', 160, 25, 6, 'https://www.instagram.com/reel/C0j2-8XCoPA/?igsh=dzlzaWpwMzBrOTJ4'],
-      ['pistachio-cake', 'كيك الفستق تيك توك', 300, 17, 27, 'https://www.instagram.com/reel/CjYU-yYDI5N/?igsh=MWo2NmtibXJtOTNmcg=='],
-      ['protein-bar', 'بروتين بار منتن', 350, 20, 30, 'https://www.instagram.com/reel/Cs37wOWslXr/?igsh=dXM1bDdlNjB2bGZ2'],
+      ['qatayef', 'قطايف للدايت', 350, 28, 17],
+      ['mafrookeh', 'مفروكة', 370, 18, 35],
+      ['diet-soup', 'شوربة دايت', 320, 40, 50],
+      ['rice-halawa', 'حلاوة الرز', 280, 12, 25],
+      ['healthy-dessert', 'تحلية للدايت', 160, 25, 6],
+      ['pistachio-cake', 'كيك الفستق تيك توك', 300, 17, 27],
+      ['protein-bar', 'بروتين بار منتن', 350, 20, 30],
       ['lupin', '٢٥٠غ ترمس', 280, 25, 30],
-      ['french-toast', 'توست بالطريقة الفرنسية', 340, 22, 35, 'https://www.instagram.com/reel/Csl6YLzsqa4/?igsh=cHF4MHdzMXV5dmJw'],
-      ['baked-potato', 'بطاطا مشوية', 410, 30, 18, 'https://www.instagram.com/reel/CyQ_zZiIzfr/?igsh=MXViODJ6Z2wwYWoyNw=='],
+      ['french-toast', 'توست بالطريقة الفرنسية', 340, 22, 35],
+      ['baked-potato', 'بطاطا مشوية', 410, 30, 18],
       ['white-cheese', '١٠٠غ جبنة بيضاء + ٢ توست (تنور/أسمر/قمحة كاملة)', 370, 42, 30],
-      ['falafel', 'فلافل صحية', 320, 12, 40, 'https://www.instagram.com/reel/Cu91Z-pgxuu/?igsh=MW93c2U2ODU3NHdjeA=='],
+      ['falafel', 'فلافل صحية', 320, 12, 40],
       ['milk-oats', '٤٠غ حليب بودرة خالي الدسم + ٢٥٠غ شوفان خالي الدسم', 280, 15, 40],
       ['edamame', '٤٠٠غ إدامامي مسلوق / لين بلدي', 350, 22, 40],
       ['protein-yogurt', '٤٠٠غ زبادي يوناني + توت (إضافة حسب الرغبة)', 300, 18, 15],
@@ -151,23 +150,23 @@ export const mealGroups: MealGroup[] = [
     time: '٣:٠٠ م',
     timeEn: '3:00 PM',
     options: options('lunch', [
-      ['healthy-burger', 'برغر صحي', 370, 28, 25, 'https://www.instagram.com/reel/CzHJTOiou-K/?igsh=cXNyaXl6am91aWxk'],
+      ['healthy-burger', 'برغر صحي', 370, 28, 25],
       ['meat-rice', '٢٠٠غ لحمة + ١٠٠غ رز', 530, 57, 30],
       ['baked-meat', 'لحمة مسلية بالفرن ٢٠٠غ + رغيف تنور', 520, 42, 48],
       ['red-pasta', 'معكرونة بالصوص الأحمر ١٠٠غ + ٢٠٠غ لحمة', 520, 58, 39],
-      ['tray-chicken', 'دجاج بالصينية', 450, 46, 30, 'https://www.instagram.com/reel/CxGSDChLZ-5/?igsh=YTh4dmJkdHVld3I3'],
-      ['healthy-crisp', 'كرسب صحي', 400, 50, 8, 'https://www.instagram.com/reel/Cw0RqXCAgsB/?igsh=eGF6enJreXI1NTJ4'],
-      ['healthy-pasta', 'معكرونة صحية', 500, 30, 50, 'https://www.instagram.com/reel/CvaIcKWAFQK/?igsh=MTc3aWxnNTZlOWg0ZA=='],
-      ['chicken-sandwich', 'ساندويش دجاج', 460, 60, 30, 'https://www.instagram.com/reel/CwiNZ8QxM6v/?igsh=MXF1aHgydzdkYmdlMA=='],
+      ['tray-chicken', 'دجاج بالصينية', 450, 46, 30],
+      ['healthy-crisp', 'كرسب صحي', 400, 50, 8],
+      ['healthy-pasta', 'معكرونة صحية', 500, 30, 50],
+      ['chicken-sandwich', 'ساندويش دجاج', 460, 60, 30],
       ['steak-potato', 'لحمة على أنواعها ٢٠٠غ (كفتة/ستيك) + بطاطا مشوية ١٢٥غ', 460, 30, 37],
       ['fajita', 'دجاج فاهيتا ٢٠٠غ + ٣٠غ موزاريلا + رغيف تنور', 550, 47, 25],
       ['tannour-bulgur', 'رغيف تنور + ١٠٠غ برغل + ١٠٠غ لين + ٢٠٠غ دجاج', 570, 58, 52],
-      ['chicken-potato', '٢٠٠غ دجاج + بطاطا مشوية أو مسلوقة ١٢٥غ (مبهّرة)', 490, 53, 27, 'https://www.instagram.com/reel/C9SgCyiixes/?igsh=MTF4ZXQwZm9uNWpqeA=='],
-      ['chicken-rice', '٢٠٠غ دجاج + ١٠٠غ رز', 510, 64, 25, 'https://www.instagram.com/reel/C9SgCyiixes/?igsh=MTF4ZXQwZm9uNWpqeA=='],
+      ['chicken-potato', '٢٠٠غ دجاج + بطاطا مشوية أو مسلوقة ١٢٥غ (مبهّرة)', 490, 53, 27],
+      ['chicken-rice', '٢٠٠غ دجاج + ١٠٠غ رز', 510, 64, 25],
       ['chicken-breast-sandwich', 'ساندويش صدور دجاج + رغيف ٢٥٠ + خردل أو مايونيز لايت + خضار', 420, 57, 30],
-      ['healthy-cheesecake', 'تشيز كيك صحي', 480, 40, 38, 'https://www.instagram.com/reel/Crv2Mbtsle9/?igsh=MW5nZjFnb3QzenhmcQ=='],
+      ['healthy-cheesecake', 'تشيز كيك صحي', 480, 40, 38],
       ['tuna-salad', 'سلطة مع علبة تونا بدون زيت + ١٧٠غ ذرة حلوة', 300, 39, 25],
-      ['healthy-lasagna', 'قطعتين لازانيا صحية', 500, 45, 24, 'https://www.instagram.com/reel/CqnPtj-g66s/?igsh=MWJ4aTRvY2NvcTEwcg=='],
+      ['healthy-lasagna', 'قطعتين لازانيا صحية', 500, 45, 24],
     ]),
   },
   {
@@ -179,12 +178,12 @@ export const mealGroups: MealGroup[] = [
     time: '٧:٣٠ م',
     timeEn: '7:30 PM',
     options: options('dinner', [
-      ['escalope', 'اسكالوب', 500, 38, 33, 'https://www.instagram.com/reel/C8uX9Y2CRWo/?igsh=MW9xMXhhaTFhZXRpOQ=='],
-      ['sausage-pizza', '٦ قطع بيتزا سجق', 450, 40, 30, 'https://www.instagram.com/reel/C7KDP-uCA8S/?igsh=MXZpaGo5eTkyeGtlMA%3D%3D'],
-      ['rice-chicken-light', 'رز ودجاج', 400, 57, 30, 'https://www.instagram.com/reel/C3Ip5bFCRar/?igsh=bXN3ZnpiemI3cm8z'],
-      ['healthy-crepe', 'كريب دايت', 420, 51, 30, 'https://www.instagram.com/reel/C2K2rs-iF5U/?igsh=MW1pNTQxdnBiYjBncw=='],
-      ['healthy-nuggets', '١٠ حبات ناجتس (nuggets) صحية', 400, 28, 35, 'https://www.instagram.com/reel/CqTRXKjJWZ4/?igsh=dDhhdXRkbXFmOXZ1'],
-      ['tiktok-pizza', 'نص بيتزا تيك توك', 470, 21, 50, 'https://www.instagram.com/reel/CpniGIpjFW7/?igsh=aWoyb3Z2cDBuZTRw'],
+      ['escalope', 'اسكالوب', 500, 38, 33],
+      ['sausage-pizza', '٦ قطع بيتزا سجق', 450, 40, 30],
+      ['rice-chicken-light', 'رز ودجاج', 400, 57, 30],
+      ['healthy-crepe', 'كريب دايت', 420, 51, 30],
+      ['healthy-nuggets', '١٠ حبات ناجتس (nuggets) صحية', 400, 28, 35],
+      ['tiktok-pizza', 'نص بيتزا تيك توك', 470, 21, 50],
       ['grape-leaves', '٤٠٠غ ورق عنب', 450, 54, 35],
       ['kibbeh-tray', '٣٥٠غ كبة بالصينية + ١٠٠غ لين', 590, 36, 55],
       ['stuffed-zucchini', '٤٠٠غ كوسا محشي', 500, 56, 40],
@@ -195,7 +194,7 @@ export const mealGroups: MealGroup[] = [
       ['mujaddara', 'مجدرة على أنواعها ٣٥٠غ + ١٠٠غ لين', 500, 18, 72],
       ['molokhia', 'ملوخية ٢٠٠غ + ١٠٠غ رز + ٢٠٠غ دجاج', 560, 60, 38],
       ['sushi', '١٠ حبات سوشي', 380, 12, 60],
-      ['chicken-balls', '٤ حبات من كريات الدجاج', 280, 18, 22, 'https://www.instagram.com/reel/CrjApv7sIhN/?igsh=MTFuemI4cmZ0cHlwMA=='],
+      ['chicken-balls', '٤ حبات من كريات الدجاج', 280, 18, 22],
     ]),
   },
 ]

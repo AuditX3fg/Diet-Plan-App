@@ -1,3 +1,4 @@
+import { playableVideoUrl } from '../mealVideos'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { fruits, mealGroups } from '../data'
 import type { AppData, DaySelections, DietMealId, FruitMap, ImportedDietPlan, MealGroup, SelectionMap, UserAccount, UserProfile } from '../types'
@@ -144,7 +145,7 @@ export function buildMealGroups(plan?: ImportedDietPlan): MealGroup[] {
         glyph: group.options[0].glyph,
         imageKey: importedImageKey(group.id, details),
         isImported: true,
-        videoUrl: safeExternalUrl(imported.videoUrl),
+        videoUrl: playableVideoUrl(imported.videoUrl),
       }, ...group.options],
     }
   })
