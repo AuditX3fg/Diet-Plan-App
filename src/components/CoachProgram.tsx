@@ -20,17 +20,66 @@ async function videoLink(id: string, signal?: AbortSignal, fresh = false) {
   return url
 }
 
-function ExerciseTile({ video, order, active, onPick }: { video: CloudTrainingVideo; order: number; active: boolean; onPick: () => void }) {
+/**
+ * The browser opens only six connections to the server, and a paused video keeps its own.
+ * So stills load two at a time, become a plain picture, and let go: the player always has room.
+ */
+const stills = new Map<string, string>()
+const queue: (() => void)[] = []
+let loading = 0
+
+function takeSlot(start: () => void) {
+  let state: 'waiting' | 'loading' | 'done' = 'waiting'
+  const run = () => { state = 'loading'; loading += 1; start() }
+  if (loading < 2) run(); else queue.push(run)
+  return () => {
+    if (state === 'waiting') queue.splice(queue.indexOf(run), 1)
+    if (state === 'loading') { loading -= 1; queue.shift()?.() }
+    state = 'done'
+  }
+}
+
+function ExerciseStill({ video }: { video: CloudTrainingVideo }) {
+  const [still, setStill] = useState(stills.get(video.id) ?? '')
   const [url, setUrl] = useState('')
+  const release = useRef<() => void>(() => undefined)
+
   useEffect(() => {
+    if (stills.has(video.id)) return
     const controller = new AbortController()
-    videoLink(video.id, controller.signal).then((next) => { if (!controller.signal.aborted) setUrl(next) }).catch(() => undefined)
-    return () => controller.abort()
+    let timer = 0
+    const free = takeSlot(() => {
+      // A phone that saves data may never load the frame: don't hold the others up for it.
+      timer = window.setTimeout(() => release.current(), 8000)
+      videoLink(video.id, controller.signal).then((next) => { if (!controller.signal.aborted) setUrl(next) }).catch(() => release.current())
+    })
+    release.current = () => { window.clearTimeout(timer); free() }
+    return () => { controller.abort(); release.current() }
   }, [video.id])
+
+  function keep(element: HTMLVideoElement) {
+    try {
+      const canvas = document.createElement('canvas')
+      canvas.width = 360
+      canvas.height = Math.round(360 * element.videoHeight / element.videoWidth)
+      canvas.getContext('2d')!.drawImage(element, 0, 0, canvas.width, canvas.height)
+      const picture = canvas.toDataURL('image/jpeg', .82)
+      stills.set(video.id, picture)
+      element.removeAttribute('src'); element.load()
+      setStill(picture)
+    } catch { /* The paused video stays as the picture. */ }
+    release.current()
+  }
+
+  if (still) return <img src={still} alt="" />
+  return url ? <video src={`${url}#t=${repWindow(video.sizeBytes)?.[0] ?? 1}`} crossOrigin="anonymous" muted playsInline preload="auto" tabIndex={-1} aria-hidden onLoadedData={(event) => keep(event.currentTarget)} onError={() => release.current()} /> : null
+}
+
+function ExerciseTile({ video, order, active, onPick }: { video: CloudTrainingVideo; order: number; active: boolean; onPick: () => void }) {
   const name = exerciseName(video.title, getActiveLanguage())
   return (
     <button type="button" className={active ? 'coach-tile on' : 'coach-tile'} aria-pressed={active} onClick={onPick}>
-      <span className="coach-still">{url ? <video src={`${url}#t=${repWindow(video.sizeBytes)?.[0] ?? 1}`} muted playsInline preload="metadata" tabIndex={-1} aria-hidden /> : null}<PlayCircle size={26} /></span>
+      <span className="coach-still"><ExerciseStill video={video} /><PlayCircle size={26} /></span>
       <span className="coach-tile-name"><small>{toArabicNumber(order)}</small><b>{name}</b></span>
     </button>
   )
