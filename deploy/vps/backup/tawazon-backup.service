@@ -1,0 +1,11 @@
+[Unit]
+Description=Tawazon daily backup
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tawazon/backup/backup.sh
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=30min
