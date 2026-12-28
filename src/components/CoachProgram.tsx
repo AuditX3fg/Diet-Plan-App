@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { LoaderCircle, PlayCircle, RefreshCw } from '../icons'
 import { aliTrainingDays, exerciseName, type TrainingDayDefinition } from '../aliTraining'
+import { repWindow } from '../coachReps'
 import { getActiveLanguage, tr } from '../i18n'
 import { createCloudTrainingVideoUrl, type CloudTrainingVideo } from '../services/cloud'
 import { toArabicNumber } from '../utils'
@@ -29,7 +30,7 @@ function ExerciseTile({ video, order, active, onPick }: { video: CloudTrainingVi
   const name = exerciseName(video.title, getActiveLanguage())
   return (
     <button type="button" className={active ? 'coach-tile on' : 'coach-tile'} aria-pressed={active} onClick={onPick}>
-      <span className="coach-still">{url ? <video src={`${url}#t=1`} muted playsInline preload="metadata" tabIndex={-1} aria-hidden /> : null}<PlayCircle size={26} /></span>
+      <span className="coach-still">{url ? <video src={`${url}#t=${repWindow(video.sizeBytes)?.[0] ?? 1}`} muted playsInline preload="metadata" tabIndex={-1} aria-hidden /> : null}<PlayCircle size={26} /></span>
       <span className="coach-tile-name"><small>{toArabicNumber(order)}</small><b>{name}</b></span>
     </button>
   )
@@ -42,6 +43,7 @@ export function CoachProgram({ videos, picked }: { videos: CloudTrainingVideo[];
   const [url, setUrl] = useState('')
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [whole, setWhole] = useState(false)
   const player = useRef<HTMLVideoElement>(null)
   const screen = useRef<HTMLDivElement>(null)
   const started = useRef(false)
@@ -49,6 +51,8 @@ export function CoachProgram({ videos, picked }: { videos: CloudTrainingVideo[];
   const list = videos.filter((video) => video.sessionId === dayId)
   const current = list.find((video) => video.id === videoId) ?? list[0]
   const order = list.indexOf(current)
+  const reps = current ? repWindow(current.sizeBytes) : null
+  const repeating = Boolean(reps) && !whole
 
   useEffect(() => {
     if (!current) { setUrl(''); return }
@@ -58,17 +62,40 @@ export function CoachProgram({ videos, picked }: { videos: CloudTrainingVideo[];
     return () => controller.abort()
   }, [current?.id, attempt])
 
+  // Replay the clean repetitions of the original video. Dragging the bar outside them shows the whole video.
+  useEffect(() => {
+    const video = player.current
+    if (!video || !reps || !repeating) return
+    const [start, end] = reps
+    let frame = 0
+    const begin = () => { if (video.currentTime < start - .3 || video.currentTime > end + .3) video.currentTime = start }
+    const watch = () => { if (video.currentTime >= end) video.currentTime = start; frame = requestAnimationFrame(watch) }
+    const dragged = () => { if (video.currentTime < start - .5 || video.currentTime > end + .5) setWhole(true) }
+    const ready = () => { begin(); video.addEventListener('seeking', dragged); frame = requestAnimationFrame(watch) }
+    if (video.readyState > 0) ready(); else video.addEventListener('loadedmetadata', ready, { once: true })
+    return () => { cancelAnimationFrame(frame); video.removeEventListener('loadedmetadata', ready); video.removeEventListener('seeking', dragged) }
+  }, [url, repeating, current?.id])
+
+  function show(full: boolean) {
+    setWhole(full)
+    const video = player.current
+    if (!video) return
+    started.current = true
+    if (full) video.currentTime = 0
+    void video.play().catch(() => undefined)
+  }
+
   // A video chosen in the manage lists below plays here.
   useEffect(() => {
     const video = videos.find((item) => item.id === picked?.id)
     if (!video) return
     started.current = true
-    setDayId(video.sessionId); setVideoId(video.id); setAttempt(0)
+    setDayId(video.sessionId); setVideoId(video.id); setAttempt(0); setWhole(false)
     screen.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }, [picked])
 
-  function pick(id: string) { started.current = true; setVideoId(id); setAttempt(0); player.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }
-  function pickDay(id: TrainingDayDefinition['id']) { setDayId(id); setVideoId(''); setAttempt(0) }
+  function pick(id: string) { started.current = true; setVideoId(id); setAttempt(0); setWhole(false); player.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }
+  function pickDay(id: TrainingDayDefinition['id']) { setDayId(id); setVideoId(''); setAttempt(0); setWhole(false) }
 
   return (
     <section className="coach-program">
@@ -80,10 +107,16 @@ export function CoachProgram({ videos, picked }: { videos: CloudTrainingVideo[];
         <button type="button" aria-pressed={dayId === 'abs'} onClick={() => pickDay('abs')}><small>{tr('بآخر التمرين', 'To finish')}</small><b>{tr('البطن', 'Abs')}</b></button>
       </div>
       <div className="coach-stage">
+        <div className="coach-view">
         <div className="coach-screen" ref={screen}>
           {url && current ? <video ref={player} key={url} src={url} controls playsInline loop autoPlay={started.current} preload="metadata" aria-label={exerciseName(current.title, getActiveLanguage())} onError={() => { if (attempt === 0) setAttempt(1); else setFailed(true) }} />
             : failed ? <button type="button" onClick={() => setAttempt((count) => count + 1)}><RefreshCw size={24} /><span>{tr('ما اشتغل الفيديو. جرّب مرة تانية', 'The video didn’t load. Try again')}</span></button>
               : current ? <LoaderCircle className="spin" size={28} /> : <span>{tr('ما في فيديوهات لهاليوم.', 'No videos for this day.')}</span>}
+        </div>
+        {reps ? <div className="coach-mode" role="group" aria-label={tr('طريقة العرض', 'Playback')}>
+          <button type="button" aria-pressed={!whole} onClick={() => show(false)}>{tr('تكرار العدّات', 'Repeat the reps')}</button>
+          <button type="button" aria-pressed={whole} onClick={() => show(true)}>{tr('الفيديو كامل', 'Whole video')}</button>
+        </div> : null}
         </div>
         <div className="coach-list card-surface">
           <header><small>{tr('مع المدرب علي مراد', 'With coach Ali Murad')}</small><h2>{tr(day.focusAr, day.focus)}</h2><p>{current ? tr(`${toArabicNumber(order + 1)} من ${toArabicNumber(list.length)} · ${exerciseName(current.title, 'ar')}`, `${order + 1} of ${list.length} · ${exerciseName(current.title, 'en')}`) : ''}</p></header>

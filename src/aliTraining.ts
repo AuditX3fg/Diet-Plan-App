@@ -51,6 +51,13 @@ const exerciseNamesAr: Record<string, string> = {
   'Standing oblique crunch': 'كرنش جانبي واقف',
   'Reverse crunch': 'كرنش عكسي',
   'Flutter kicks': 'رفرفة الرجلين',
+  'Incline dumbbell fly': 'تفتيح بالدمبل على بنش مائل',
+  'Barbell lunge': 'طعنات بالبار',
+  'Chest-supported reverse fly': 'تفتيح خلفي مع سند الصدر',
+  'Close-grip pull-up': 'عقلة بقبضة ضيقة',
+  'Pull-up': 'عقلة',
+  'Crunch': 'كرنش',
+  'Lying leg raise': 'رفع الرجلين ممدّد',
 }
 
 export function exerciseName(title: string, language: string) {
