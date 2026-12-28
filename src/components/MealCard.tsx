@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Check, ChevronDown, Clock3, Flame, Minus, PlayCircle, Plus, ZoomIn } from 'lucide-react'
+import { Check, ChefHat, ChevronDown, Clock3, Flame, Minus, PlayCircle, Plus, ZoomIn } from '../icons'
 import type { MealGroup, MealOption, MealSelection } from '../types'
 import { mealDescription, mealName, mealTitle, tr } from '../i18n'
 import { formatPortion, getMealItems, getMealTotals, toArabicNumber } from '../utils'
 import { MealThumbnail } from './MealThumbnail'
 import { MealMediaDialog } from './MealMediaDialog'
+import { mealRecipe } from '../recipes'
 
 interface MealCardProps {
   meal: MealGroup
@@ -63,7 +64,7 @@ export function MealCard({ meal, selections, open, onToggle, onPortionChange }: 
                     <span className="option-resource-links">
                       {option.videoUrl
                         ? <button type="button" className="meal-video-link" onClick={() => setPlaying(option)} aria-label={`${tr('شاهد فيديو', 'Watch video:')} ${mealName(option)}`}><PlayCircle size={13} /> {tr('شاهد الفيديو', 'Watch video')}</button>
-                        : option.imageUrl?.endsWith('.webp') ? <button type="button" className="meal-video-link" onClick={() => setPlaying(option)} aria-label={`${tr('شاهد طبق', 'View dish:')} ${mealName(option)}`}><ZoomIn size={13} /> {tr('شاهد الطبق', 'View dish')}</button> : null}
+                        : option.imageUrl?.endsWith('.webp') ? <button type="button" className="meal-video-link" onClick={() => setPlaying(option)} aria-label={`${mealRecipe(option) ? tr('وصفة', 'View recipe:') : tr('شاهد طبق', 'View dish:')} ${mealName(option)}`}>{mealRecipe(option) ? <ChefHat size={13} /> : <ZoomIn size={13} />} {mealRecipe(option) ? tr('الصورة والوصفة', 'Photo and recipe') : tr('شاهد الطبق', 'View dish')}</button> : null}
                     </span>
                     {active && (
                       <div className="portion-control" aria-label={tr(`حصة ${mealName(option)}`, `${mealName(option)} portion`)}>
@@ -79,7 +80,7 @@ export function MealCard({ meal, selections, open, onToggle, onPortionChange }: 
           </div>
         </div>
       )}
-      {playing ? <MealMediaDialog title={mealName(playing)} videoUrl={playing.videoUrl} imageUrl={playing.imageUrl} onClose={() => setPlaying(null)} /> : null}
+      {playing ? <MealMediaDialog title={mealName(playing)} videoUrl={playing.videoUrl} imageUrl={playing.imageUrl} recipe={playing.videoUrl ? undefined : mealRecipe(playing)} onClose={() => setPlaying(null)} /> : null}
     </article>
   )
 }

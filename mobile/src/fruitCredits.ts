@@ -1,0 +1,21 @@
+// Photographers of the real fruit photos (Wikimedia Commons). Each photo was cropped to a square.
+export const fruitCredits = [
+  { id: 'greengage', author: "Tiia Monto", licence: 'CC BY-SA 3.0', page: "https://commons.wikimedia.org/wiki/File:Green_plums.jpg" },
+  { id: 'banana', author: "Justus Blümer", licence: 'CC BY 2.0', page: "https://commons.wikimedia.org/wiki/File:Bananas_(white_background).jpg" },
+  { id: 'mango', author: "Ivar Leidus", licence: 'CC BY-SA 4.0', page: "https://commons.wikimedia.org/wiki/File:Mangos_-_single_and_halved.jpg" },
+  { id: 'apple', author: "Abhijit Tembhekar", licence: 'CC BY 2.0', page: "https://commons.wikimedia.org/wiki/File:Red_Apple.jpg" },
+  { id: 'papaya', author: "Prathyush Thomas", licence: 'GFDL 1.2', page: "https://commons.wikimedia.org/wiki/File:Papaya_cross_section_BNC.jpg" },
+  { id: 'pineapple', author: "Fir0002", licence: 'GFDL 1.2', page: "https://commons.wikimedia.org/wiki/File:Pineapple_and_cross_section.jpg" },
+  { id: 'loquat', author: "Aftabbanoori", licence: 'CC BY-SA 3.0', page: "https://commons.wikimedia.org/wiki/File:Loquat-0.jpg" },
+  { id: 'peach', author: "Jack Dykinga, USDA", licence: 'Public domain', page: "https://commons.wikimedia.org/wiki/File:Autumn_Red_peaches.jpg" },
+  { id: 'plum', author: "Fir0002", licence: 'CC BY-SA 3.0', page: "https://commons.wikimedia.org/wiki/File:Plums.jpg" },
+  { id: 'avocado', author: "Ivar Leidus", licence: 'CC BY-SA 4.0', page: "https://commons.wikimedia.org/wiki/File:Avocado_Hass_-_single_and_halved.jpg" },
+  { id: 'watermelon', author: "Prathyush Thomas", licence: 'GFDL 1.2', page: "https://commons.wikimedia.org/wiki/File:Watermelon_slices_BNC.jpg" },
+  { id: 'orange', author: "Evan-Amos", licence: 'CC BY-SA 3.0', page: "https://commons.wikimedia.org/wiki/File:Orange-Whole-%26-Split.jpg" },
+  { id: 'persimmon', author: "Joe Ravi", licence: 'CC BY-SA 3.0', page: "https://commons.wikimedia.org/wiki/File:Fuyu_Persimmon_(Diospyros_Kaki).jpg" },
+  { id: 'pear', author: "Rhododendrites", licence: 'CC BY-SA 4.0', page: "https://commons.wikimedia.org/wiki/File:Four_pears.jpg" },
+  { id: 'grapes', author: "Fir0002", licence: 'GFDL 1.2', page: "https://commons.wikimedia.org/wiki/File:Table_grapes_on_white.jpg" },
+  { id: 'berries', author: "Brian Prechtel", licence: 'Public domain', page: "https://commons.wikimedia.org/wiki/File:Strawberries.jpg" },
+  { id: 'custard-apple', author: "Muhammad Mahdi Karim", licence: 'GFDL 1.2', page: "https://commons.wikimedia.org/wiki/File:Sugar_apple_with_cross_section.jpg" },
+  { id: 'pomegranate', author: "Ivar Leidus", licence: 'CC BY-SA 4.0', page: "https://commons.wikimedia.org/wiki/File:Pomegranate_(opened).jpg" },
+]

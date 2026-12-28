@@ -1,5 +1,6 @@
 import { FormEvent, useMemo, useState } from 'react'
-import { CalendarCheck2, Check, Circle, Flame, Scale, Target } from 'lucide-react'
+import { CalendarCheck2, Check, Circle, Flame, Scale, Target } from '../icons'
+import { AdherenceGraph } from '../components/graphs'
 import { habitTasks } from '../data'
 import { tr } from '../i18n'
 import type { HabitId, HabitMap, UserProfile } from '../types'
@@ -51,7 +52,7 @@ export function HabitsPage({ todayId, habits, profile, onToggle, onAddWeight }: 
 
       <section className="tracker-stats">
         <div className="progress-stat card-surface"><span className="stat-icon coral"><Flame size={21} /></span><div><small>{tr('أيام متتالية', 'Current streak')}</small><b>{toArabicNumber(streak)}</b><span>{tr('يوم مكتمل', 'complete days')}</span></div></div>
-        <div className="progress-stat card-surface"><span className="stat-icon green"><Target size={21} /></span><div><small>{tr('الالتزام (٧ أيام)', 'Adherence (7 days)')}</small><b>{toArabicNumber(weekPercent)}%</b><span className="good">{tr('يتحدث مع كل مهمة', 'Updates with every task')}</span></div></div>
+        <div className="progress-stat card-surface"><span className="stat-icon green"><Target size={21} /></span><div><small>{tr('الالتزام (٧ أيام)', 'Adherence (7 days)')}</small><b>{toArabicNumber(weekPercent)}%</b><span className="good">{tr('معدّل آخر أسبوع', 'Average of the last week')}</span></div></div>
         <div className="progress-stat card-surface"><span className="stat-icon sand"><Scale size={21} /></span><div><small>{tr('وزنك الحالي', 'Current weight')}</small><b>{toArabicNumber(profile.weight)} <em>kg</em></b><span>{tr('الهدف', 'Target')} {toArabicNumber(profile.targetWeight)} kg</span></div></div>
       </section>
 
@@ -62,10 +63,10 @@ export function HabitsPage({ todayId, habits, profile, onToggle, onAddWeight }: 
           <div className="task-grid-app">
             {habitTasks.map((task) => {
               const active = Boolean(today[task.id])
-              return <button className={active ? 'task-button active' : 'task-button'} key={task.id} onClick={() => onToggle(task.id)}>{active ? <Check size={18} /> : <Circle size={18} />}<span>{task.glyph} {tr(task.label, task.labelEn)}</span></button>
+              return <button className={active ? 'task-button active' : 'task-button'} key={task.id} onClick={() => onToggle(task.id)}>{active ? <Check size={18} /> : <Circle size={18} />}<span>{tr(task.label, task.labelEn)}</span></button>
             })}
           </div>
-          {todayPercent === 100 && <div className="all-done">🎉 {tr('أحسنت! أكملت كل مهام اليوم.', 'Great work! You completed every task today.')}</div>}
+          {todayPercent === 100 && <div className="all-done">{tr('أحسنت! أكملت كل مهام اليوم.', 'Great work! You completed every task today.')}</div>}
         </div>
 
         <aside className="tracker-side">
@@ -76,8 +77,7 @@ export function HabitsPage({ todayId, habits, profile, onToggle, onAddWeight }: 
           </form>
           <div className="history-card card-surface">
             <div className="section-heading compact"><div><p className="eyebrow">{tr('آخر ١٤ يوماً', 'Last 14 days')}</p><h3>{tr('سجل الالتزام', 'Adherence history')}</h3></div></div>
-            <div className="history-strip">{history.map((day) => <span key={day.id} title={`${day.id}: ${day.percent}%`} className={day.percent === 100 ? 'full' : day.percent >= 50 ? 'part' : day.percent > 0 ? 'some' : ''} />)}</div>
-            <div className="history-legend"><span><i className="full" /> {tr('مكتمل', 'Complete')}</span><span><i className="part" /> {tr('جزئي', 'Partial')}</span><span><i /> {tr('بلا تسجيل', 'No entry')}</span></div>
+            <AdherenceGraph days={history} total={habitTasks.length} />
           </div>
         </aside>
       </section>

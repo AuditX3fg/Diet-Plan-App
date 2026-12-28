@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Apple, ChevronDown, Dice5, Flame, Sparkles } from 'lucide-react'
+import { Apple, ChevronDown, Dice5, Flame, Sparkles } from '../icons'
 import { fruits } from '../data'
+import { WeekRings } from '../components/graphs'
 import { MealThumbnail } from '../components/MealThumbnail'
 import { fruitName, mealName, mealTitle, tr } from '../i18n'
-import type { DayPlan, FruitMap, MealGroup, SelectionMap } from '../types'
+import type { DayPlan, FruitMap, MealGroup, SelectionMap, UserProfile } from '../types'
 import { formatPortion, getMealItems, getMealTotals, toArabicNumber } from '../utils'
 
 interface Totals {
@@ -15,6 +16,7 @@ interface Totals {
 
 interface WeekPageProps {
   days: DayPlan[]
+  profile: UserProfile
   mealGroups: MealGroup[]
   selections: SelectionMap
   fruitMap: FruitMap
@@ -23,7 +25,7 @@ interface WeekPageProps {
   onOpenDay: (dayId: string) => void
 }
 
-export function WeekPage({ days, mealGroups, selections, fruitMap, weeklyTotals, onRegenerate, onOpenDay }: WeekPageProps) {
+export function WeekPage({ days, profile, mealGroups, selections, fruitMap, weeklyTotals, onRegenerate, onOpenDay }: WeekPageProps) {
   const [expandedDay, setExpandedDay] = useState(days[0]?.id)
 
   return (
@@ -32,6 +34,8 @@ export function WeekPage({ days, mealGroups, selections, fruitMap, weeklyTotals,
         <div><span className="status-pill"><Sparkles size={14} /> {tr('برنامج الأسبوع', 'Weekly program')}</span><h2>{tr('أسبوع كامل بلا تكرار', 'A full week without repeats')}</h2><p>{tr('امزج عدة خيارات وحصص في كل وجبة، مع تدوير تلقائي للأصناف والفواكه.', 'Mix several options and portions in every meal, with automatic meal and fruit rotation.')}</p></div>
         <button className="primary-btn" onClick={onRegenerate}><Dice5 size={17} /> {tr('إنشاء خطة جديدة', 'Create a new plan')}</button>
       </section>
+
+      <section className="card-surface week-graph-card"><WeekRings onOpen={onOpenDay} days={days.map((day, index) => ({ id: day.id, long: day.isToday ? tr('اليوم', 'Today') : tr(day.date, day.dateEn), totals: weeklyTotals[index], plates: mealGroups.flatMap((meal) => getMealItems(meal, selections[day.id]?.[meal.id]).slice(0, 1).map((item) => item.option)) }))} targets={{ calories: profile.targetCalories, protein: profile.targetProtein, carbs: profile.targetCarbs, fat: profile.targetFat }} /></section>
 
       <section className="week-list">
         {days.map((day, index) => {

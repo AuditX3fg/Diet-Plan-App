@@ -565,14 +565,14 @@ async function updateFeedbackStatus(userId: string, feedbackId: string, body: Re
 
 async function workoutVideoSource(userId: string) {
   const profile = await profileById(userId)
-  if (profile.workout_mode !== 'custom') return null
-  return profile.workout_source_user_id ?? userId
+  if (profile.workout_source_user_id) return profile.workout_source_user_id
+  return profile.workout_mode === 'custom' ? userId : null
 }
 
 async function setWorkoutPreference(userId: string, body: Record<string, unknown>) {
   const mode = String(body.mode ?? '')
   if (mode !== 'default' && mode !== 'custom') throw new HttpError(400, 'Choose the default plan or your own video library.')
-  const { data, error } = await admin.from('tawazon_profiles').update({ workout_mode: mode, workout_source_user_id: null, updated_at: new Date().toISOString() }).eq('id', userId).select('*').single()
+  const { data, error } = await admin.from('tawazon_profiles').update({ workout_mode: mode, ...(mode === 'custom' ? { workout_source_user_id: null } : {}), updated_at: new Date().toISOString() }).eq('id', userId).select('*').single()
   if (error) throw error
   await recordActivity(userId, 'workout_preference_changed', 'workouts', 'unknown', { mode }).catch(() => undefined)
   return { account: publicAccount(data as ProfileRow) }

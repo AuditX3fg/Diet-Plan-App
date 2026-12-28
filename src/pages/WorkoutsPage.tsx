@@ -1,8 +1,9 @@
-import { useEffect, useState, type ChangeEvent } from 'react'
-import { ArrowRightLeft, Cloud, Dumbbell, HeartPulse, LoaderCircle, PlayCircle, ShieldCheck, Sparkles, Timer, Trash2, TrendingUp, Upload, X } from 'lucide-react'
-import { aliTrainingDays, hasAssignedTrainingLibrary, type TrainingDayDefinition } from '../aliTraining'
+import { useEffect, useState, type ChangeEvent, type ReactNode } from 'react'
+import { ArrowRightLeft, Cloud, Dumbbell, HeartPulse, LoaderCircle, PlayCircle, ShieldCheck, Sparkles, Timer, Trash2, TrendingUp, Upload, X, SportIcon } from '../icons'
+import { aliTrainingDays, exerciseName, hasAssignedTrainingLibrary, isAliSaadeAccount, type TrainingDayDefinition } from '../aliTraining'
+import { CoachProgram } from '../components/CoachProgram'
 import { sportOptions } from '../data'
-import { tr } from '../i18n'
+import { getActiveLanguage, tr } from '../i18n'
 import { createCloudTrainingVideoUrl, deleteCloudTrainingVideo, listCloudTrainingVideos, moveCloudTrainingVideo, updateCloudWorkoutPreference, uploadCloudTrainingVideo, type CloudTrainingVideo } from '../services/cloud'
 import type { SportPreference, UserAccount, UserProfile } from '../types'
 import { calculateHealthMetrics, toArabicNumber } from '../utils'
@@ -37,9 +38,16 @@ const englishSportSessions: Record<SportPreference, string[][]> = {
   football: [['Skills and passing — 45 minutes'], ['Short sprints — 10 rounds'], ['Light play — 45 minutes'], ['Match or training — 60 minutes']],
 }
 
-function PersonalTrainingPlan({ onUseDefault, onUseOwnLibrary }: { onUseDefault: () => Promise<boolean>; onUseOwnLibrary: () => Promise<boolean> }) {
+/** The add / move / delete lists. Under the coach's program they stay folded until needed. */
+function LibraryShelf({ folded, children }: { folded: boolean; children: ReactNode }) {
+  if (!folded) return <>{children}</>
+  return <details className="library-shelf"><summary className="card-surface">{tr('إدارة الفيديوهات: إضافة ونقل وحذف', 'Manage videos: add, move, delete')}</summary>{children}</details>
+}
+
+function PersonalTrainingPlan({ username, onUseDefault, onUseOwnLibrary }: { username: string; onUseDefault: () => Promise<boolean>; onUseOwnLibrary: () => Promise<boolean> }) {
   const [videos, setVideos] = useState<CloudTrainingVideo[]>([])
   const [activeId, setActiveId] = useState('')
+  const [picked, setPicked] = useState<{ id: string } | null>(null)
   const [videoUrl, setVideoUrl] = useState('')
   const [loading, setLoading] = useState(true)
   const [playerLoading, setPlayerLoading] = useState(false)
@@ -53,6 +61,8 @@ function PersonalTrainingPlan({ onUseDefault, onUseOwnLibrary }: { onUseDefault:
   const [switchingLibrary, setSwitchingLibrary] = useState(false)
   const selectedVideo = videos.find((video) => video.id === activeId) ?? videos[0]
   const selectedDay = aliTrainingDays.find((day) => day.id === selectedVideo?.sessionId)
+  // The coach's library: his own account, or an account he shares it with.
+  const coachLibrary = videos.length > 0 && (!editable || isAliSaadeAccount(username))
 
   async function refreshVideos(preferredId?: string) {
     setLoading(true)
@@ -164,9 +174,9 @@ function PersonalTrainingPlan({ onUseDefault, onUseOwnLibrary }: { onUseDefault:
 
       <div className="workout-mode-actions card-surface"><span>{tr('نوع البرنامج', 'Workout source')}</span><div><button className="soft-btn" onClick={() => void onUseDefault()}>{tr('استخدام الخطة الافتراضية', 'Use default plan')}</button>{!editable ? <button className="primary-btn" onClick={() => void startOwnLibrary()} disabled={switchingLibrary}><Upload size={16} />{switchingLibrary ? tr('جارٍ التجهيز…', 'Preparing…') : tr('إنشاء مكتبتي الخاصة', 'Create my own library')}</button> : null}</div></div>
 
-      <section className="ali-video-player card-surface" aria-live="polite">
-        {selectedVideo ? <><div className="ali-video-heading"><span><small>{selectedDay ? tr(selectedDay.titleAr, selectedDay.title) : ''}</small><b>{selectedVideo.title}</b></span><em>{selectedDay ? tr(selectedDay.focusAr, selectedDay.focus) : ''}</em></div>{videoUrl ? <video key={videoUrl} controls playsInline preload="metadata" src={videoUrl}>{tr('متصفحك لا يدعم تشغيل الفيديو.', 'Your browser does not support video playback.')}</video> : <div className="ali-player-state"><LoaderCircle className={playerLoading ? 'spin' : ''} size={28} /><b>{playerLoading ? tr('جارٍ تحميل الفيديو الخاص…', 'Loading private video…') : tr('تعذر تشغيل الفيديو', 'Video unavailable')}</b></div>}</> : <div className="ali-player-state"><Upload size={30} /><b>{loading ? tr('جارٍ تحميل المكتبة…', 'Loading your library…') : tr('ارفع أول فيديو للبدء', 'Upload your first video to begin')}</b><span>{tr('MP4 أو MOV أو WebM — حتى ١٠٠ ميغابايت', 'MP4, MOV, or WebM — up to 100 MB')}</span></div>}
-      </section>
+      {coachLibrary ? <CoachProgram videos={videos} picked={picked} /> : <section className="ali-video-player card-surface" aria-live="polite">
+        {selectedVideo ? <><div className="ali-video-heading"><span><small>{selectedDay ? tr(selectedDay.titleAr, selectedDay.title) : ''}</small><b>{exerciseName(selectedVideo.title, getActiveLanguage())}</b></span><em>{selectedDay ? tr(selectedDay.focusAr, selectedDay.focus) : ''}</em></div>{videoUrl ? <video key={videoUrl} controls playsInline preload="metadata" src={videoUrl}>{tr('متصفحك لا يدعم تشغيل الفيديو.', 'Your browser does not support video playback.')}</video> : <div className="ali-player-state"><LoaderCircle className={playerLoading ? 'spin' : ''} size={28} /><b>{playerLoading ? tr('جارٍ تحميل الفيديو الخاص…', 'Loading private video…') : tr('تعذر تشغيل الفيديو', 'Video unavailable')}</b></div>}</> : <div className="ali-player-state"><Upload size={30} /><b>{loading ? tr('جارٍ تحميل المكتبة…', 'Loading your library…') : tr('ارفع أول فيديو للبدء', 'Upload your first video to begin')}</b><span>{tr('MP4 أو MOV أو WebM — حتى ١٠٠ ميغابايت', 'MP4, MOV, or WebM — up to 100 MB')}</span></div>}
+      </section>}
 
       {error ? <div className="ali-training-error" role="alert">{error}</div> : null}
 
@@ -179,7 +189,7 @@ function PersonalTrainingPlan({ onUseDefault, onUseOwnLibrary }: { onUseDefault:
         </section>
       </div> : null}
 
-      <section className="ali-session-grid">
+      {!coachLibrary || editable ? <LibraryShelf folded={coachLibrary}><section className="ali-session-grid">
         {aliTrainingDays.map((day) => {
           const dayVideos = videos.filter((video) => video.sessionId === day.id)
           return <article key={day.id} className="ali-session card-surface">
@@ -187,14 +197,14 @@ function PersonalTrainingPlan({ onUseDefault, onUseOwnLibrary }: { onUseDefault:
             <div className="ali-exercise-list">
               {dayVideos.map((video, index) => {
                 const selected = selectedVideo?.id === video.id
-                return <div key={video.id} className={`${selected ? 'ali-exercise-row active' : 'ali-exercise-row'}${editable ? '' : ' readonly'}`}><button onClick={() => setActiveId(video.id)} aria-current={selected ? 'true' : undefined}><span>{index + 1}</span><b>{video.title}</b><PlayCircle size={18} /></button>{editable ? <><button className="ali-move-video" onClick={() => openMoveVideo(video)} disabled={Boolean(movingId || deletingId)} aria-label={`${tr('نقل', 'Move')} ${video.title}`}><ArrowRightLeft size={16} /></button><button className="ali-delete-video" onClick={() => void removeVideo(video)} disabled={Boolean(deletingId === video.id || movingId)} aria-label={`${tr('حذف', 'Delete')} ${video.title}`}>{deletingId === video.id ? <LoaderCircle className="spin" size={16} /> : <Trash2 size={16} />}</button></> : null}</div>
+                return <div key={video.id} className={`${selected ? 'ali-exercise-row active' : 'ali-exercise-row'}${editable ? '' : ' readonly'}`}><button onClick={() => { setActiveId(video.id); setPicked({ id: video.id }) }} aria-current={selected ? 'true' : undefined}><span>{index + 1}</span><b>{exerciseName(video.title, getActiveLanguage())}</b><PlayCircle size={18} /></button>{editable ? <><button className="ali-move-video" onClick={() => openMoveVideo(video)} disabled={Boolean(movingId || deletingId)} aria-label={`${tr('نقل', 'Move')} ${video.title}`}><ArrowRightLeft size={16} /></button><button className="ali-delete-video" onClick={() => void removeVideo(video)} disabled={Boolean(deletingId === video.id || movingId)} aria-label={`${tr('حذف', 'Delete')} ${video.title}`}>{deletingId === video.id ? <LoaderCircle className="spin" size={16} /> : <Trash2 size={16} />}</button></> : null}</div>
               })}
               {!dayVideos.length ? <p className="ali-empty-day">{tr('لا توجد فيديوهات لهذا اليوم بعد.', 'No videos added to this day yet.')}</p> : null}
             </div>
             {editable ? <label className={uploadingDay === day.id ? 'ali-upload-button busy' : 'ali-upload-button'}><input type="file" accept="video/mp4,video/quicktime,video/webm" multiple onChange={(event) => void uploadFiles(day, event)} disabled={Boolean(uploadingDay)} /><Upload size={16} />{uploadingDay === day.id ? tr('جارٍ الرفع…', 'Uploading…') : tr('إضافة فيديوهات', 'Add videos')}</label> : null}
           </article>
         } )}
-      </section>
+      </section></LibraryShelf> : null}
 
       <div className="health-note workout-note"><HeartPulse size={20} /><p><b>{tr('تدرب بأمان', 'Train safely')}</b>{tr('استخدم الأوزان والتكرارات التي حددها مدربك، وتوقف عند الألم أو الدوار.', 'Use the loads and repetitions prescribed by your coach, and stop if you feel pain or dizziness.')}</p></div>
     </div>
@@ -204,7 +214,16 @@ function PersonalTrainingPlan({ onUseDefault, onUseOwnLibrary }: { onUseDefault:
 export function WorkoutsPage({ account, profile, preference, onPreferenceChange, onAccountChange }: WorkoutsPageProps) {
   const [modeBusy, setModeBusy] = useState(false)
   const [modeError, setModeError] = useState('')
+  const [coachVideos, setCoachVideos] = useState<CloudTrainingVideo[]>([])
   const workoutMode = account.workoutMode ?? (hasAssignedTrainingLibrary(account.username) ? 'custom' : 'default')
+
+  useEffect(() => {
+    if (workoutMode !== 'default') { setCoachVideos([]); return }
+    let current = true
+    // Accounts without the coach's program, and offline use, simply keep the written plan.
+    listCloudTrainingVideos().then((result) => { if (current) setCoachVideos(result.videos) }).catch(() => undefined)
+    return () => { current = false }
+  }, [account.id, workoutMode])
 
   async function chooseWorkoutMode(mode: 'default' | 'custom') {
     setModeBusy(true)
@@ -223,7 +242,7 @@ export function WorkoutsPage({ account, profile, preference, onPreferenceChange,
 
   if (workoutMode === 'unselected') return <div className="workouts-page"><section className="workout-choice card-surface"><span className="status-pill"><Dumbbell size={14} /> {tr('ابدأ التدريب', 'Workout setup')}</span><h2>{tr('كيف تريد أن تتدرب؟', 'How would you like to train?')}</h2><p>{tr('اختر خطة توازن الجاهزة أو أنشئ مكتبتك الخاصة وارفع فيديوهات مدربك لكل يوم.', 'Choose Tawazon’s ready-made plan, or create a private library and upload your coach’s videos for each day.')}</p><div><button onClick={() => void chooseWorkoutMode('default')} disabled={modeBusy}><Sparkles size={24} /><b>{tr('الخطة الافتراضية', 'Default workout')}</b><span>{tr('برنامج أسبوعي جاهز حسب نشاطك وهدفك', 'A ready weekly program matched to your activity and goal')}</span></button><button onClick={() => void chooseWorkoutMode('custom')} disabled={modeBusy}><Upload size={24} /><b>{tr('رفع برنامجي', 'Upload my workout')}</b><span>{tr('فيديوهات خاصة محفوظة في حسابك ومتاحة على كل جهاز', 'Private videos saved to your account and available on every device')}</span></button></div>{modeError ? <div className="ali-training-error" role="alert">{modeError}</div> : null}</section></div>
 
-  if (workoutMode === 'custom') return <PersonalTrainingPlan onUseDefault={() => chooseWorkoutMode('default')} onUseOwnLibrary={() => chooseWorkoutMode('custom')} />
+  if (workoutMode === 'custom') return <PersonalTrainingPlan username={account.username} onUseDefault={() => chooseWorkoutMode('default')} onUseOwnLibrary={() => chooseWorkoutMode('custom')} />
 
   const metrics = calculateHealthMetrics(profile)
   const sessions = sportSessions[preference]
@@ -242,22 +261,22 @@ export function WorkoutsPage({ account, profile, preference, onPreferenceChange,
       {modeError ? <div className="ali-training-error" role="alert">{modeError}</div> : null}
 
       <div className="sport-picker card-surface">
-        {sportOptions.map((sport) => <button key={sport.id} className={sport.id === preference ? 'active' : ''} onClick={() => onPreferenceChange(sport.id)}><span>{sport.glyph}</span>{tr(sport.label, sport.labelEn)}</button>)}
+        {sportOptions.map((sport) => <button key={sport.id} className={sport.id === preference ? 'active' : ''} onClick={() => onPreferenceChange(sport.id)}><span><SportIcon id={sport.id} size={24} solid={sport.id === preference} /></span>{tr(sport.label, sport.labelEn)}</button>)}
       </div>
 
-      <section className="workout-grid">
+      {preference === 'gym' && coachVideos.length ? <CoachProgram videos={coachVideos} /> : <section className="workout-grid">
         {days.map((day, index) => {
           const sessionIndex = [0, 1, -1, 2, -1, 3, -1][index]
           const isRest = sessionIndex === -1
           const localizedExercises = isRest ? [] : sessions[sessionIndex].map((exercise, exerciseIndex) => tr(exercise, englishSportSessions[preference][sessionIndex][exerciseIndex]))
           return (
             <article key={day} className={isRest ? 'workout-day card-surface rest' : 'workout-day card-surface'}>
-              <div className="workout-day-head"><span>{isRest ? '🌿' : sportOptions.find((item) => item.id === preference)?.glyph}</span><div><small>{tr(day, daysEn[index])}</small><b>{isRest ? tr('راحة واستشفاء', 'Rest and recovery') : `${tr('الجلسة', 'Session')} ${toArabicNumber(sessionIndex + 1)}`}</b></div><em><Timer size={13} /> {isRest ? tr('نشاط خفيف', 'Light activity') : tr('٣٠–٦٠ د', '30–60 min')}</em></div>
-              {isRest ? <p className="rest-copy">{tr('مشي خفيف، تمدد، ونوم كافٍ لمساعدة الجسم على التعافي.', 'Take an easy walk, stretch, and get enough sleep to support recovery.')}</p> : <ul>{localizedExercises.map((exercise) => <li key={exercise}><span><Sparkles size={13} /> {exercise}</span></li>)}</ul>}
+              <div className="workout-day-head"><span><SportIcon id={isRest ? 'rest' : preference} size={22} /></span><div><small>{tr(day, daysEn[index])}</small><b>{isRest ? tr('راحة واستشفاء', 'Rest and recovery') : `${tr('الجلسة', 'Session')} ${toArabicNumber(sessionIndex + 1)}`}</b></div><em><Timer size={13} /> {isRest ? tr('نشاط خفيف', 'Light activity') : tr('٣٠–٦٠ د', '30–60 min')}</em></div>
+              {isRest ? <p className="rest-copy">{tr('مشي خفيف، تمدد، ونوم كافٍ لمساعدة الجسم على التعافي.', 'Take an easy walk, stretch, and get enough sleep to support recovery.')}</p> : <ul>{localizedExercises.map((exercise) => <li key={exercise}><span>{exercise}</span></li>)}</ul>}
             </article>
           )
         })}
-      </section>
+      </section>}
 
       <div className="health-note workout-note"><HeartPulse size={20} /><p><b>{tr('ابدأ بما يناسب قدرتك', 'Start at your own level')}</b>{tr('الخطة إرشادية. توقف عند الألم واستشر طبيباً قبل بدء نشاط جديد إذا كان لديك مرض مزمن أو إصابة.', 'This plan is guidance only. Stop if you feel pain and consult a doctor before a new activity if you have a chronic condition or injury.')}</p></div>
     </div>

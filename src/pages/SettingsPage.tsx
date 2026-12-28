@@ -1,10 +1,12 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
-import { Bell, Check, Download, FileText, KeyRound, Languages, LogOut, MessageSquareText, MonitorCog, Moon, Send, Settings2, Share2, Smartphone, Sun, UserRound } from 'lucide-react'
+import { Bell, Camera, Check, Download, FileText, KeyRound, Languages, LogOut, MessageSquareText, MonitorCog, Moon, Send, Settings2, Share2, Smartphone, Sun, UserRound } from '../icons'
 import type { Language, ReminderSettings, ThemeMode, UserAccount, UserProfile } from '../types'
 import { tr } from '../i18n'
 import { clearInstallPrompt, getInstallPrompt, subscribeToInstallPrompt } from '../pwa'
 import type { NotificationSupport } from '../services/reminders'
 import { submitCloudFeedback } from '../services/cloud'
+import { fruitCredits } from '../fruitCredits'
+import { fruits } from '../data'
 
 interface SettingsPageProps {
   profile: UserProfile
@@ -124,11 +126,11 @@ export function SettingsPage({ profile, language, theme, account, reminders, not
             <div className="reminder-controls">
               <label className="reminder-toggle"><span><b>{tr('تفعيل التذكيرات', 'Enable reminders')}</b><small>{tr('يمكنك إيقافها في أي وقت.', 'You can pause them at any time.')}</small></span><input type="checkbox" checked={reminders.enabled} onChange={(event) => updateReminder('enabled', event.target.checked)} /></label>
               <div className="reminder-rule">
-                <label><input type="checkbox" checked={reminders.waterEnabled} onChange={(event) => updateReminder('waterEnabled', event.target.checked)} /><span>💧 {tr('تذكير الماء', 'Water reminder')}</span></label>
+                <label><input type="checkbox" checked={reminders.waterEnabled} onChange={(event) => updateReminder('waterEnabled', event.target.checked)} /><span>{tr('تذكير الماء', 'Water reminder')}</span></label>
                 <select aria-label={tr('فاصل تذكير الماء', 'Water reminder interval')} value={reminders.waterIntervalMinutes} onChange={(event) => updateReminder('waterIntervalMinutes', Number(event.target.value))}><option value={30}>{tr('كل ٣٠ دقيقة', 'Every 30 minutes')}</option><option value={60}>{tr('كل ساعة', 'Every hour')}</option><option value={90}>{tr('كل ٩٠ دقيقة', 'Every 90 minutes')}</option><option value={120}>{tr('كل ساعتين', 'Every 2 hours')}</option><option value={180}>{tr('كل ٣ ساعات', 'Every 3 hours')}</option></select>
               </div>
               <div className="reminder-meals">
-                <label className="reminder-meal-toggle"><input type="checkbox" checked={reminders.mealEnabled} onChange={(event) => updateReminder('mealEnabled', event.target.checked)} /><span>🍽️ {tr('تذكيرات الوجبات', 'Meal reminders')}</span></label>
+                <label className="reminder-meal-toggle"><input type="checkbox" checked={reminders.mealEnabled} onChange={(event) => updateReminder('mealEnabled', event.target.checked)} /><span>{tr('تذكيرات الوجبات', 'Meal reminders')}</span></label>
                 <div className="meal-time-grid">{reminders.mealTimes.map((time, index) => <label key={index}><span>{tr(['الفطور', 'وجبة خفيفة', 'الغداء', 'العشاء'][index], ['Breakfast', 'Snack', 'Lunch', 'Dinner'][index])}</span><input type="time" value={time} onChange={(event) => updateMealTime(index, event.target.value)} /></label>)}</div>
               </div>
               <button className="settings-action" onClick={() => void onTestNotification()}><Send size={14} /> {tr('إرسال إشعار تجريبي', 'Send test notification')}</button>
@@ -147,6 +149,7 @@ export function SettingsPage({ profile, language, theme, account, reminders, not
           </div>
         </div>
         <div className="settings-card card-surface"><div className="settings-title"><span><KeyRound size={19} /></span><div><small>{tr('الأمان', 'Security')}</small><h3>{tr('كلمة المرور والاسترداد', 'Password and recovery')}</h3></div></div><p className="setting-help">{tr('استخدم رمز الاسترداد المحفوظ لإعادة تعيين كلمة المرور من شاشة تسجيل الدخول.', 'Use your saved recovery code to reset the password from the sign-in screen.')}</p><button className="settings-action danger" onClick={onLogout}><LogOut size={15} /> {tr('تسجيل الخروج', 'Sign out')}</button></div>
+        <div className="settings-card card-surface photo-credits"><div className="settings-title"><span><Camera size={19} /></span><div><small>{tr('الصور', 'Photos', 'Photos')}</small><h3>{tr('مصوّرو الفواكه', 'Fruit photographers', 'Photographes des fruits')}</h3></div></div><p className="setting-help">{tr('صور حقيقية من ويكيميديا كومنز، مقصوصة بشكل مربّع.', 'Real photographs from Wikimedia Commons, cropped to a square.', 'Vraies photos de Wikimedia Commons, recadrées au carré.')}</p><details><summary>{tr('الأسماء والرخص', 'Names and licences', 'Noms et licences')}</summary><ul>{fruitCredits.map((credit) => { const fruit = fruits.find((item) => item.id === credit.id); return <li key={credit.id}><a href={credit.page} target="_blank" rel="noreferrer">{fruit ? tr(fruit.name, fruit.nameEn, fruit.nameFr) : credit.id}</a><bdi>{credit.author}</bdi><bdi>{credit.licence}</bdi></li> })}</ul></details></div>
       </section>
     </div>
   )

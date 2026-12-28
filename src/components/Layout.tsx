@@ -2,8 +2,7 @@ import { useState, type ReactNode } from 'react'
 import {
   Bell,
   CalendarRange,
-  ChartNoAxesColumnIncreasing,
-  ChevronLeft,
+  ProgressIcon,
   ClipboardList,
   Dumbbell,
   HeartPulse,
@@ -14,12 +13,11 @@ import {
   LogOut,
   Moon,
   ScanLine,
-  Settings2,
   ShieldCheck,
   SlidersHorizontal,
   Sun,
   X,
-} from 'lucide-react'
+} from '../icons'
 import type { Language, View } from '../types'
 
 interface LayoutProps {
@@ -42,7 +40,7 @@ const navItems = [
   { id: 'habits' as const, icon: ListChecks },
   { id: 'scanner' as const, icon: ScanLine },
   { id: 'workouts' as const, icon: Dumbbell },
-  { id: 'progress' as const, icon: ChartNoAxesColumnIncreasing },
+  { id: 'progress' as const, icon: ProgressIcon },
   { id: 'profile' as const, icon: HeartPulse },
   { id: 'settings' as const, icon: SlidersHorizontal },
   { id: 'admin' as const, icon: ShieldCheck },
@@ -81,26 +79,17 @@ export function Layout({ children, view, onViewChange, darkMode, onToggleTheme, 
         </button>
 
         <nav className="side-nav" aria-label={language === 'ar' ? 'التنقل الرئيسي' : 'Main navigation'}>
-          <p className="nav-kicker">{language === 'ar' ? 'القائمة' : language === 'fr' ? 'MENU' : 'MENU'}</p>
           {visibleNavItems.map(({ id, icon: Icon }) => (
             <button key={id} className={view === id ? 'nav-link active' : 'nav-link'} onClick={() => onViewChange(id)}>
-              <Icon size={20} />
+              <Icon size={23} solid={view === id} />
               <span>{languageLabels[id]}</span>
-              {view === id && <ChevronLeft size={15} className="nav-arrow" />}
             </button>
           ))}
         </nav>
 
-        <div className="sidebar-tip">
-          <span className="tip-icon">💡</span>
-          <b>{language === 'ar' ? 'نصيحة اليوم' : language === 'fr' ? 'Conseil du jour' : 'Today’s tip'}</b>
-          <p>{language === 'ar' ? 'حضّر وجبتك القادمة مبكراً لتجعل قرارك الصحي أسهل.' : language === 'fr' ? 'Préparez votre prochain repas tôt pour faciliter le choix sain.' : 'Prepare your next meal early to make the healthy choice easier.'}</p>
-        </div>
-
         <button className="profile-mini" onClick={() => onViewChange('profile')}>
           <span className="avatar">{userName.trim().slice(0, 1) || (language === 'ar' ? 'م' : 'U')}</span>
           <span><b>{userName}</b><small>{language === 'ar' ? 'الخطة المتوازنة' : language === 'fr' ? 'Plan équilibré' : 'Balanced plan'}</small></span>
-          <Settings2 size={17} />
         </button>
         <button className="logout-mini" onClick={onLogout}><LogOut size={16} /><span>{language === 'ar' ? 'تسجيل الخروج' : language === 'fr' ? 'Se déconnecter' : 'Sign out'}</span></button>
       </aside>
@@ -109,7 +98,7 @@ export function Layout({ children, view, onViewChange, darkMode, onToggleTheme, 
         <header className="topbar">
           <div>
             <p className="eyebrow">{currentDate}</p>
-            <h1>{view === 'today' ? `${language === 'ar' ? 'أهلاً' : language === 'fr' ? 'Bonjour' : 'Hello'}, ${userName.split(' ')[0]} 👋` : languageLabels[view]}</h1>
+            <h1>{view === 'today' ? `${language === 'ar' ? 'أهلاً' : language === 'fr' ? 'Bonjour' : 'Hello'} ${userName.split(' ')[0]}` : languageLabels[view]}</h1>
           </div>
           <div className="topbar-actions">
             <button className="round-btn" onClick={onToggleTheme} aria-label={language === 'ar' ? 'تبديل المظهر' : 'Toggle theme'}>
@@ -120,7 +109,7 @@ export function Layout({ children, view, onViewChange, darkMode, onToggleTheme, 
               <span />
             </button>
             <button className="top-avatar" onClick={() => onViewChange('profile')}>{userName.trim().slice(0, 1) || (language === 'ar' ? 'م' : 'U')}</button>
-            {notificationsOpen && <div className="notification-popover"><b>{language === 'ar' ? 'تذكيرات اليوم' : 'Today’s reminders'}</b><button onClick={() => { onViewChange('today'); setNotificationsOpen(false) }}>{language === 'ar' ? '💧 تبقّى لك من هدف الماء اليوم' : '💧 You still have water left in today’s goal'}</button><button onClick={() => { onViewChange('habits'); setNotificationsOpen(false) }}>{language === 'ar' ? '✓ حدّث مهام المتابعة قبل نهاية اليوم' : '✓ Update your tracker before the day ends'}</button></div>}
+            {notificationsOpen && <div className="notification-popover"><b>{language === 'ar' ? 'تذكيرات اليوم' : 'Today’s reminders'}</b><button onClick={() => { onViewChange('today'); setNotificationsOpen(false) }}>{language === 'ar' ? 'تبقّى لك من هدف الماء اليوم' : 'You still have water left in today’s goal'}</button><button onClick={() => { onViewChange('habits'); setNotificationsOpen(false) }}>{language === 'ar' ? 'حدّث مهام المتابعة قبل نهاية اليوم' : 'Update your tracker before the day ends'}</button></div>}
           </div>
         </header>
         <div className="page-wrap">{children}</div>
@@ -129,18 +118,18 @@ export function Layout({ children, view, onViewChange, darkMode, onToggleTheme, 
       {mobileMenuOpen && <button className="mobile-nav-scrim" aria-label={language === 'ar' ? 'إغلاق قائمة المزيد' : 'Close more menu'} onClick={() => setMobileMenuOpen(false)} />}
       {mobileMenuOpen && <section className="mobile-more-menu card-surface" aria-label={exploreLabel}>
         <header><b>{exploreLabel}</b><button onClick={() => setMobileMenuOpen(false)} aria-label={language === 'ar' ? 'إغلاق' : 'Close'}><X size={19} /></button></header>
-        <div>{visibleMobileMoreItems.map(({ id, icon: Icon }) => <button key={id} className={view === id ? 'active' : ''} onClick={() => navigate(id)}><span><Icon size={22} strokeWidth={view === id ? 2.6 : 2.1} /></span><b>{languageLabels[id]}</b></button>)}</div>
+        <div>{visibleMobileMoreItems.map(({ id, icon: Icon }) => <button key={id} className={view === id ? 'active' : ''} onClick={() => navigate(id)}><span><Icon size={24} solid={view === id} /></span><b>{languageLabels[id]}</b></button>)}</div>
       </section>}
 
       <nav className="bottom-nav" aria-label={language === 'ar' ? 'التنقل الرئيسي للهاتف' : 'Mobile navigation'}>
         {mobilePrimaryItems.map(({ id, icon: Icon }) => (
           <button key={id} className={view === id ? 'active' : ''} onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined}>
-            <span className="bottom-nav-icon"><Icon size={22} strokeWidth={view === id ? 2.7 : 2.1} /></span>
+            <span className="bottom-nav-icon"><Icon size={24} solid={view === id} /></span>
             <span className="bottom-nav-label">{languageLabels[id]}</span>
           </button>
         ))}
         <button className={moreActive ? 'active' : ''} onClick={() => setMobileMenuOpen((value) => !value)} aria-expanded={mobileMenuOpen}>
-          <span className="bottom-nav-icon"><LayoutGrid size={22} strokeWidth={moreActive ? 2.7 : 2.1} /></span>
+          <span className="bottom-nav-icon"><LayoutGrid size={24} solid={moreActive} /></span>
           <span className="bottom-nav-label">{moreLabel}</span>
         </button>
       </nav>

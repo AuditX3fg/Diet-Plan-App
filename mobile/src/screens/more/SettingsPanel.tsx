@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import type { AppTheme } from '../../theme'
 import { palette } from '../../theme'
 import type { AppData, Language, ThemeMode, UserAccount } from '../../types'
 import { Card, FormField, PrimaryButton, SecondaryButton, SectionHeader } from '../../components/ui'
 import { tr } from '../../i18n'
+import { fruitCredits } from '../../fruitCredits'
 import { addRecoveryEmail } from '../../services/auth'
 import { submitCloudFeedback } from '../../services/cloud'
 
@@ -270,6 +271,11 @@ export function SettingsPanel({ account, data, theme, onChangeAccount, onChangeD
             )}
           </Text>
         </View>
+      </Card>
+      <Card theme={theme}>
+        <Text style={[styles.securityTitle, { color: theme.text }]}>{tr(data.language, 'Fruit photographers', 'مصوّرو الفواكه')}</Text>
+        <Text style={[styles.securityBody, { color: theme.muted }]}>{tr(data.language, 'Real photographs from Wikimedia Commons, cropped to a square.', 'صور حقيقية من ويكيميديا كومنز، مقصوصة بشكل مربّع.')}</Text>
+        {fruitCredits.map((credit) => <Text key={credit.id} onPress={() => void Linking.openURL(credit.page)} style={[styles.securityBody, { color: theme.muted }]}>{credit.id} · {credit.author} · {credit.licence}</Text>)}
       </Card>
       <SecondaryButton
         label={tr(data.language, 'Sign out', 'تسجيل الخروج')}

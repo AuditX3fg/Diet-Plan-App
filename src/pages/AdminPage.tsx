@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Activity, MessageSquareText, RefreshCw, ShieldCheck, UserRoundCheck, UsersRound } from 'lucide-react'
+import { Activity, MessageSquareText, RefreshCw, ShieldCheck, UserRoundCheck, UsersRound } from '../icons'
 import { loadCloudAdminOverview, updateCloudFeedbackStatus, type AdminFeedback, type AdminOverview } from '../services/cloud'
 
 const eventLabels: Record<string, string> = {

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import type { AppTheme } from '../theme'
 import type { AppData, DietMealId, MealGroup, MealOption } from '../types'
@@ -7,7 +7,9 @@ import { fruits } from '../data'
 import { Card, ProgressBar, ScreenScroll, SecondaryButton, SectionHeader } from '../components/ui'
 import { MealImage } from '../components/MealImage'
 import { MealPhotoModal } from '../components/MealPhotoModal'
+import { mealRecipe } from '../recipes'
 import { VideoModal } from '../components/VideoModal'
+import { fruitImages } from '../fruitImages'
 import { mealImages } from '../mealImages'
 import { buildWeekIds, formatPortion, getNutritionTotals, shortDayLabel } from '../utils/nutrition'
 import { fruitAmount, fruitName, tr } from '../i18n'
@@ -78,7 +80,7 @@ export function PlanScreen({ data, groups, theme, onChangeData }: { data: AppDat
                 <Text numberOfLines={2} style={[styles.optionDescription, { color: theme.muted }]}>{language === 'ar' ? option.description : option.descriptionEn}</Text>
                 <View style={styles.optionMacros}><Text style={{ color: theme.muted }}>P {option.protein}g</Text><Text style={{ color: theme.muted }}>C {option.carbs}g</Text><Text style={{ color: theme.muted }}>F {option.fat}g</Text></View>
                 {option.videoUrl || hasPhoto(option) ? <View style={styles.resourceLinks}>
-                  <Pressable onPress={() => setPlaying(option)} accessibilityRole="button" style={[styles.videoLink, { backgroundColor: theme.primary }]}><Text style={styles.videoLinkText}>{option.videoUrl ? tr(language, '▶ Watch meal video', '▶ شاهد فيديو الوجبة') : tr(language, 'View dish', 'شاهد الطبق')}</Text></Pressable>
+                  <Pressable onPress={() => setPlaying(option)} accessibilityRole="button" style={[styles.videoLink, { backgroundColor: theme.primary }]}><Text style={styles.videoLinkText}>{option.videoUrl ? tr(language, '▶ Watch meal video', '▶ شاهد فيديو الوجبة') : mealRecipe(option) ? tr(language, 'Photo and recipe', 'الصورة والوصفة') : tr(language, 'View dish', 'شاهد الطبق')}</Text></Pressable>
                 </View> : <View style={styles.recipeSpacer} />}
                 <View style={[styles.portionControl, { backgroundColor: selected ? theme.primarySoft : theme.surfaceAlt }]}>
                   <Pressable onPress={() => setPortion(group.id, option.id, portion - 0.25)} style={styles.portionButton}><Text style={[styles.portionButtonText, { color: selected ? theme.primary : theme.muted }]}>−</Text></Pressable>
@@ -92,7 +94,7 @@ export function PlanScreen({ data, groups, theme, onChangeData }: { data: AppDat
       ))}
 
       {playing?.videoUrl ? <VideoModal title={language === 'ar' ? playing.name : playing.nameEn} uri={playing.videoUrl} closeLabel={tr(language, 'Close video', 'إغلاق الفيديو')} theme={theme} onClose={() => setPlaying(null)} /> : null}
-      {playing && !playing.videoUrl && playing.imageKey && hasPhoto(playing) ? <MealPhotoModal title={language === 'ar' ? playing.name : playing.nameEn} imageKey={playing.imageKey} closeLabel={tr(language, 'Close', 'إغلاق')} theme={theme} onClose={() => setPlaying(null)} /> : null}
+      {playing && !playing.videoUrl && playing.imageKey && hasPhoto(playing) ? <MealPhotoModal title={language === 'ar' ? playing.name : playing.nameEn} imageKey={playing.imageKey} recipe={mealRecipe(playing)} arabic={language === 'ar'} closeLabel={tr(language, 'Close', 'إغلاق')} theme={theme} onClose={() => setPlaying(null)} /> : null}
 
       <View style={styles.fruitSection}>
         <SectionHeader
@@ -118,7 +120,7 @@ export function PlanScreen({ data, groups, theme, onChangeData }: { data: AppDat
                 disabled && styles.fruitDisabled,
               ]}
             >
-              <Text style={styles.fruitGlyph}>{fruit.glyph}</Text>
+              <Image source={fruitImages[fruit.id]} style={styles.fruitPhoto} accessible={false} />
               <Text numberOfLines={2} style={[styles.fruitName, { color: theme.text }]}>{fruitName(language, fruit)}</Text>
               <Text style={[styles.fruitAmount, { color: theme.muted }]}>{fruitAmount(language, fruit)}</Text>
               {selected ? <View style={[styles.fruitCheck, { backgroundColor: theme.primary }]}><Text style={styles.fruitCheckText}>✓</Text></View> : null}
@@ -176,7 +178,7 @@ const styles = StyleSheet.create({
   fruitGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
   fruitCard: { position: 'relative', width: '31.5%', minHeight: 128, paddingHorizontal: 7, paddingVertical: 12, borderRadius: 18, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   fruitDisabled: { opacity: 0.42 },
-  fruitGlyph: { fontSize: 28, lineHeight: 35 },
+  fruitPhoto: { width: '100%', aspectRatio: 1, borderRadius: 12, marginBottom: 6 },
   fruitName: { minHeight: 38, marginTop: 3, textAlign: 'center', fontSize: 14, lineHeight: 18, fontWeight: '900' },
   fruitAmount: { marginTop: 3, fontSize: 11, lineHeight: 14, fontWeight: '700' },
   fruitCheck: { position: 'absolute', top: 7, right: 7, width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },

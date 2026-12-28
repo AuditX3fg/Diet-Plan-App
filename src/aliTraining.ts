@@ -24,3 +24,35 @@ export function isAliSaadeAccount(username: string) {
 export function hasAssignedTrainingLibrary(username: string) {
   return assignedTrainingUsernames.has(username.trim().toLowerCase())
 }
+
+/** Arabic names for the coach's exercises, keyed by the title stored with each video. */
+const exerciseNamesAr: Record<string, string> = {
+  'Flat dumbbell press': 'ضغط دمبل على بنش مستوي',
+  'Incline neutral-grip press': 'ضغط دمبل مائل بقبضة متقابلة',
+  'Bench dips': 'ديبس على البنش',
+  'Dumbbell fly': 'تفتيح بالدمبل',
+  'Incline dumbbell press': 'ضغط دمبل على بنش مائل',
+  'Dumbbell fly — coach angle': 'تفتيح بالدمبل، من زاوية المدرب',
+  'Seated calf raise': 'رفع السمانة قاعد',
+  'Bulgarian split squat': 'سكوات بلغاري',
+  'Elevated sumo squat': 'سكوات سومو مرتفع',
+  'Dumbbell front squat': 'سكوات أمامي بالدمبل',
+  'Barbell back squat': 'سكوات بالبار',
+  'Chest-supported dumbbell row': 'سحب دمبل مع سند الصدر',
+  'Dumbbell shrug': 'رفع الترابيس بالدمبل',
+  'Bent-over reverse fly': 'تفتيح خلفي منحني',
+  'Seated lateral raise': 'رفرفة جانبية قاعد',
+  'Incline dumbbell shoulder press': 'ضغط كتف بالدمبل على بنش مائل',
+  'Preacher dumbbell curl': 'بايسبس دمبل على بنش الارتكاز',
+  'One-arm dumbbell row': 'سحب دمبل بيد واحدة',
+  'Preacher hammer curl': 'بايسبس هامر على بنش الارتكاز',
+  'Overhead cable extension': 'ترايسبس كابل فوق الراس',
+  'Wide-grip pulldown': 'سحب علوي بقبضة واسعة',
+  'Standing oblique crunch': 'كرنش جانبي واقف',
+  'Reverse crunch': 'كرنش عكسي',
+  'Flutter kicks': 'رفرفة الرجلين',
+}
+
+export function exerciseName(title: string, language: string) {
+  return language === 'ar' ? exerciseNamesAr[title.trim()] ?? title : title
+}

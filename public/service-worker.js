@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'tawazon-pwa-2026-12-28-1'
+const CACHE_VERSION = 'tawazon-pwa-2026-12-28-2'
 const APP_ROOT = new URL('./', self.registration.scope).href
 const APP_SHELL = [
   APP_ROOT,

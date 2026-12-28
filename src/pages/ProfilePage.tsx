@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { AtSign, Calculator, Check, CircleUserRound, HeartPulse, Info, KeyRound, Mail, ShieldCheck, Sparkles, Target } from 'lucide-react'
+import { AtSign, Calculator, Check, CircleUserRound, HeartPulse, Info, KeyRound, Mail, ShieldCheck, Sparkles, Target } from '../icons'
+import { BmiGraph } from '../components/graphs'
 import type { AccountUpdateInput, UserAccount, UserProfile } from '../types'
 import { tr } from '../i18n'
 import { calculateHealthMetrics, toArabicNumber, type HealthProfileIssue } from '../utils'
@@ -123,10 +124,7 @@ export function ProfilePage({ profile, account, onChange, onAccountUpdate }: Pro
 
         <aside className="profile-aside health-results">
           <div className="bmi-card card-surface">
-            <div className="bmi-head"><span><Calculator size={20} /></span><div><small>{tr('مؤشر كتلة الجسم', 'Body mass index')}</small><b>BMI</b></div></div>
-            <div className="bmi-value"><strong>{metricValue(metrics.bmi.toFixed(1))}</strong><span>{bmiLabel}</span></div>
-            <div className="bmi-scale"><i className="low" /><i className="healthy" /><i className="high" /><i className="very-high" />{metrics.isValid && <span style={{ right: `${Math.max(2, Math.min(96, ((metrics.bmi - 15) / 25) * 100))}%` }} />}</div>
-            <div className="bmi-labels"><span>{toArabicNumber(15)}</span><span>{tr('طبيعي', 'Healthy')}</span><span>{toArabicNumber(40)}</span></div>
+            {metrics.isValid ? <BmiGraph bmi={metrics.bmi} height={profile.height} /> : <p>{tr('أكمل بياناتك لعرض المؤشر.', 'Complete your details to see your index.')}</p>}
             <p className="healthy-range">{tr('النطاق الصحي لوزنك:', 'Healthy weight range:')} <b>{metrics.isValid ? `${toArabicNumber(metrics.healthyMin.toFixed(1))}–${toArabicNumber(metrics.healthyMax.toFixed(1))} kg` : '—'}</b></p>
           </div>
 

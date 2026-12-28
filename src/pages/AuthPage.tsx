@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft, Check, Copy, Eye, EyeOff, KeyRound, Leaf, LockKeyhole, LogIn, Mail, ShieldCheck, UserPlus } from 'lucide-react'
+import { ArrowLeft, Check, Copy, Eye, EyeOff, KeyRound, Leaf, LockKeyhole, LogIn, Mail, ShieldCheck, UserPlus } from '../icons'
 import { createAccount, resetPassword, signIn } from '../services/auth'
 import type { UserAccount } from '../types'
 

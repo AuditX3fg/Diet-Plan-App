@@ -226,7 +226,7 @@ function DietApp({ account, onAccountChange, onLogout }: DietAppProps) {
           saveRuntime(runtime)
           const glasses = waterMap[days[0].id] ?? 0
           await sendReminderNotification(
-            language === 'ar' ? '💧 حان وقت الماء' : '💧 Time to drink water',
+            language === 'ar' ? 'حان وقت الماء' : 'Time to drink water',
             language === 'ar' ? `شربت ${glasses} من ٨ أكواب اليوم. خذ كوباً الآن.` : `You have logged ${glasses} of 8 glasses today. Have a glass now.`,
             'tawazon-water',
           )
@@ -252,7 +252,7 @@ function DietApp({ account, onAccountChange, onLogout }: DietAppProps) {
           const group = mealGroups[index]
           const mealName = group ? (language === 'ar' ? group.title : group.titleEn) : (language === 'ar' ? 'وجبتك' : 'your meal')
           await sendReminderNotification(
-            language === 'ar' ? `🍽️ موعد ${mealName}` : `🍽️ ${mealName} reminder`,
+            language === 'ar' ? `موعد ${mealName}` : `${mealName} reminder`,
             language === 'ar' ? 'افتح توازن وراجع الحصص المخططة لهذه الوجبة.' : 'Open Tawazon and review the portions planned for this meal.',
             `tawazon-meal-${index}`,
           )
@@ -383,13 +383,14 @@ function DietApp({ account, onAccountChange, onLogout }: DietAppProps) {
 
   if (importingPlan) return <DietPlanImportPage account={account} onComplete={applyImportedPlan} onCancel={() => setImportingPlan(false)} />
 
+  const today = <TodayPage days={days} mealGroups={mealGroups} selections={selections} totals={todayTotals} weeklyTotals={weeklyTotals} profile={profile} water={waterMap[days[0].id] ?? 0} habits={habits} fruit={fruitMap[days[0].id] ?? []} habitStreak={habitStreak} onWaterChange={(value) => setWaterMap((current) => ({ ...current, [days[0].id]: value }))} onOpenMeal={(id) => { setSelectedDayId(days[0].id); setOpenMeal(id); changeView('plan') }} onOpenDay={(id) => { setSelectedDayId(id); changeView('plan') }} onOpenHabits={() => changeView('habits')} />
   let page
   switch (view) {
     case 'plan':
       page = <PlanPage days={days} mealGroups={mealGroups} selectedDayId={selectedDayId} selections={selections} fruitMap={fruitMap} totals={selectedTotals} profile={profile} openMeal={openMeal} onOpenMeal={setOpenMeal} onDayChange={(id) => { setSelectedDayId(id); setOpenMeal(null) }} onMealPortionChange={setMealPortion} onFruitToggle={toggleFruit} presets={presets} onSavePreset={savePreset} onLoadPreset={(preset) => { setSelections(normalizeSelectionMap(preset.selections)); setFruitMap(preset.fruits) }} onDeletePreset={(id) => setPresets((current) => current.filter((preset) => preset.id !== id))} onResetDay={resetSelectedDay} onRegenerateWeek={regenerateWeek} />
       break
     case 'week':
-      page = <WeekPage days={days} mealGroups={mealGroups} selections={selections} fruitMap={fruitMap} weeklyTotals={weeklyTotals} onRegenerate={regenerateWeek} onOpenDay={(id) => { setSelectedDayId(id); changeView('plan') }} />
+      page = <WeekPage profile={profile} days={days} mealGroups={mealGroups} selections={selections} fruitMap={fruitMap} weeklyTotals={weeklyTotals} onRegenerate={regenerateWeek} onOpenDay={(id) => { setSelectedDayId(id); changeView('plan') }} />
       break
     case 'habits':
       page = <HabitsPage todayId={days[0].id} habits={habits} profile={profile} onToggle={toggleHabit} onAddWeight={addWeight} />
@@ -407,13 +408,13 @@ function DietApp({ account, onAccountChange, onLogout }: DietAppProps) {
       page = <ProfilePage account={account} profile={profile} onChange={(next) => { setProfile(next); if (next.name.trim().length >= 2 && next.name.trim() !== account.displayName) onAccountChange(updateAccount(account.id, { displayName: next.name.trim() })) }} onAccountUpdate={async (input) => { const next = await updateAccountDetails(account.id, input); onAccountChange(next); return next }} />
       break
     case 'settings':
-      page = <SettingsPage profile={profile} language={language} theme={theme} account={account} reminders={reminders} notificationPermission={notificationPermission} onProfileChange={(next) => { setProfile(next); if (next.name.trim().length >= 2 && next.name.trim() !== account.displayName) onAccountChange(updateAccount(account.id, { displayName: next.name.trim() })) }} onLanguageChange={setLanguage} onThemeChange={setTheme} onReminderChange={setReminders} onEnableNotifications={enableNotifications} onTestNotification={() => sendReminderNotification(language === 'ar' ? '💧 تذكير تجريبي' : '💧 Test reminder', language === 'ar' ? 'تعمل إشعارات توازن بشكل صحيح.' : 'Tawazon notifications are working correctly.', 'tawazon-test')} onOpenPlanImport={() => setImportingPlan(true)} onLogout={() => void logoutSafely()} />
+      page = <SettingsPage profile={profile} language={language} theme={theme} account={account} reminders={reminders} notificationPermission={notificationPermission} onProfileChange={(next) => { setProfile(next); if (next.name.trim().length >= 2 && next.name.trim() !== account.displayName) onAccountChange(updateAccount(account.id, { displayName: next.name.trim() })) }} onLanguageChange={setLanguage} onThemeChange={setTheme} onReminderChange={setReminders} onEnableNotifications={enableNotifications} onTestNotification={() => sendReminderNotification(language === 'ar' ? 'تذكير تجريبي' : 'Test reminder', language === 'ar' ? 'تعمل إشعارات توازن بشكل صحيح.' : 'Tawazon notifications are working correctly.', 'tawazon-test')} onOpenPlanImport={() => setImportingPlan(true)} onLogout={() => void logoutSafely()} />
       break
     case 'admin':
-      page = account.isSuperAdmin ? <AdminPage /> : <TodayPage dayId={days[0].id} mealGroups={mealGroups} selections={selections} totals={todayTotals} weeklyTotals={weeklyTotals} profile={profile} water={waterMap[days[0].id] ?? 0} habitStreak={habitStreak} onWaterChange={(value) => setWaterMap((current) => ({ ...current, [days[0].id]: value }))} onOpenPlan={() => { setSelectedDayId(days[0].id); changeView('plan') }} onOpenProgress={() => changeView('progress')} />
+      page = account.isSuperAdmin ? <AdminPage /> : today
       break
     default:
-      page = <TodayPage dayId={days[0].id} mealGroups={mealGroups} selections={selections} totals={todayTotals} weeklyTotals={weeklyTotals} profile={profile} water={waterMap[days[0].id] ?? 0} habitStreak={habitStreak} onWaterChange={(value) => setWaterMap((current) => ({ ...current, [days[0].id]: value }))} onOpenPlan={() => { setSelectedDayId(days[0].id); changeView('plan') }} onOpenProgress={() => changeView('progress')} />
+      page = today
   }
 
   const displayName = language === 'ar' ? profile.name || 'مستخدم' : profile.name === 'محمد' ? 'Mohammed' : profile.name || 'User'
