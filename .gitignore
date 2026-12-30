@@ -12,3 +12,6 @@ vite.config.d.ts
 *.sqlite-shm
 *.sqlite-wal
 mobile/recovery-server/data/
+
+# 3D exercise files (300 MB), kept beside the code: see scripts/exercises3d/README.md
+exercise-data/

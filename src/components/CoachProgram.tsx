@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { LoaderCircle, PlayCircle, RefreshCw } from '../icons'
+import { useContext, useEffect, useRef, useState } from 'react'
+import { Cube, LoaderCircle, PlayCircle, RefreshCw } from '../icons'
 import { aliTrainingDays, exerciseName, type TrainingDayDefinition } from '../aliTraining'
 import { repWindow } from '../coachReps'
+import { match3D, Open3D } from '../exercises3d'
 import { getActiveLanguage, tr } from '../i18n'
 import { createCloudTrainingVideoUrl, type CloudTrainingVideo } from '../services/cloud'
 import { toArabicNumber } from '../utils'
@@ -96,11 +97,13 @@ export function CoachProgram({ videos, picked }: { videos: CloudTrainingVideo[];
   const player = useRef<HTMLVideoElement>(null)
   const screen = useRef<HTMLDivElement>(null)
   const started = useRef(false)
+  const open3D = useContext(Open3D)
   const day = aliTrainingDays.find((item) => item.id === dayId)!
   const list = videos.filter((video) => video.sessionId === dayId)
   const current = list.find((video) => video.id === videoId) ?? list[0]
   const order = list.indexOf(current)
   const reps = current ? repWindow(current.sizeBytes) : null
+  const model = current ? match3D(current.title) : undefined
   const repeating = Boolean(reps) && !whole
 
   useEffect(() => {
@@ -166,6 +169,7 @@ export function CoachProgram({ videos, picked }: { videos: CloudTrainingVideo[];
           <button type="button" aria-pressed={!whole} onClick={() => show(false)}>{tr('تكرار العدّات', 'Repeat the reps')}</button>
           <button type="button" aria-pressed={whole} onClick={() => show(true)}>{tr('الفيديو كامل', 'Whole video')}</button>
         </div> : null}
+        {model ? <button type="button" className="soft-btn coach-3d" onClick={() => open3D(model)}><Cube size={18} />{tr('شوف الحركة 3D من كل الجهات', 'See it in 3D from every side')}</button> : null}
         </div>
         <div className="coach-list card-surface">
           <header><small>{tr('مع المدرب علي مراد', 'With coach Ali Murad')}</small><h2>{tr(day.focusAr, day.focus)}</h2><p>{current ? tr(`${toArabicNumber(order + 1)} من ${toArabicNumber(list.length)} · ${exerciseName(current.title, 'ar')}`, `${order + 1} of ${list.length} · ${exerciseName(current.title, 'en')}`) : ''}</p></header>

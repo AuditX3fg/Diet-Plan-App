@@ -1,12 +1,17 @@
-import { useEffect, useState, type ChangeEvent, type ReactNode } from 'react'
-import { ArrowRightLeft, Cloud, Dumbbell, HeartPulse, LoaderCircle, PlayCircle, ShieldCheck, Sparkles, Timer, Trash2, TrendingUp, Upload, X, SportIcon } from '../icons'
+import { lazy, Suspense, useContext, useEffect, useState, type ChangeEvent, type ReactNode } from 'react'
+import { ArrowRightLeft, Cloud, Cube, Dumbbell, HeartPulse, LoaderCircle, PlayCircle, ShieldCheck, Sparkles, Timer, Trash2, TrendingUp, Upload, X, SportIcon } from '../icons'
 import { aliTrainingDays, exerciseName, hasAssignedTrainingLibrary, isAliSaadeAccount, type TrainingDayDefinition } from '../aliTraining'
 import { CoachProgram } from '../components/CoachProgram'
 import { sportOptions } from '../data'
+import { match3D, Open3D } from '../exercises3d'
 import { getActiveLanguage, tr } from '../i18n'
 import { createCloudTrainingVideoUrl, deleteCloudTrainingVideo, listCloudTrainingVideos, moveCloudTrainingVideo, updateCloudWorkoutPreference, uploadCloudTrainingVideo, type CloudTrainingVideo } from '../services/cloud'
 import type { SportPreference, UserAccount, UserProfile } from '../types'
 import { calculateHealthMetrics, toArabicNumber } from '../utils'
+
+// The 3D player is only downloaded when someone opens it.
+const ExerciseLibrary = lazy(() => import('../exercises3d/ExerciseLibrary').then((module) => ({ default: module.ExerciseLibrary })))
+const ExerciseDialog = lazy(() => import('../exercises3d/ExerciseLibrary').then((module) => ({ default: module.ExerciseDialog })))
 
 interface WorkoutsPageProps {
   account: UserAccount
@@ -211,7 +216,29 @@ function PersonalTrainingPlan({ username, onUseDefault, onUseOwnLibrary }: { use
   )
 }
 
-export function WorkoutsPage({ account, profile, preference, onPreferenceChange, onAccountChange }: WorkoutsPageProps) {
+export function WorkoutsPage(props: WorkoutsPageProps) {
+  const [tab, setTab] = useState<'plan' | '3d'>('plan')
+  const [opened, setOpened] = useState('')
+
+  function open3D(id: string) {
+    document.querySelectorAll('video').forEach((video) => video.pause())
+    setOpened(id)
+  }
+
+  return (
+    <Open3D.Provider value={open3D}>
+      <div className="x3d-tabs" role="group" aria-label={tr('التمارين', 'Workouts')}>
+        <button type="button" aria-pressed={tab === 'plan'} onClick={() => setTab('plan')}><Dumbbell size={19} />{tr('برنامجي', 'My program')}</button>
+        <button type="button" aria-pressed={tab === '3d'} onClick={() => setTab('3d')}><Cube size={19} />{tr('كل التمارين 3D', 'All exercises in 3D')}</button>
+      </div>
+      {tab === 'plan' ? <WorkoutProgram {...props} /> : <Suspense fallback={<div className="x3d-wait"><LoaderCircle className="spin" size={28} /></div>}><ExerciseLibrary /></Suspense>}
+      {opened ? <Suspense fallback={null}><ExerciseDialog key={opened} id={opened} onClose={() => setOpened('')} /></Suspense> : null}
+    </Open3D.Provider>
+  )
+}
+
+function WorkoutProgram({ account, profile, preference, onPreferenceChange, onAccountChange }: WorkoutsPageProps) {
+  const open3D = useContext(Open3D)
   const [modeBusy, setModeBusy] = useState(false)
   const [modeError, setModeError] = useState('')
   const [coachVideos, setCoachVideos] = useState<CloudTrainingVideo[]>([])
@@ -268,11 +295,11 @@ export function WorkoutsPage({ account, profile, preference, onPreferenceChange,
         {days.map((day, index) => {
           const sessionIndex = [0, 1, -1, 2, -1, 3, -1][index]
           const isRest = sessionIndex === -1
-          const localizedExercises = isRest ? [] : sessions[sessionIndex].map((exercise, exerciseIndex) => tr(exercise, englishSportSessions[preference][sessionIndex][exerciseIndex]))
+          const localizedExercises = isRest ? [] : sessions[sessionIndex].map((exercise, exerciseIndex) => { const english = englishSportSessions[preference][sessionIndex][exerciseIndex]; return { name: tr(exercise, english), model: match3D(english) } })
           return (
             <article key={day} className={isRest ? 'workout-day card-surface rest' : 'workout-day card-surface'}>
               <div className="workout-day-head"><span><SportIcon id={isRest ? 'rest' : preference} size={22} /></span><div><small>{tr(day, daysEn[index])}</small><b>{isRest ? tr('راحة واستشفاء', 'Rest and recovery') : `${tr('الجلسة', 'Session')} ${toArabicNumber(sessionIndex + 1)}`}</b></div><em><Timer size={13} /> {isRest ? tr('نشاط خفيف', 'Light activity') : tr('٣٠–٦٠ د', '30–60 min')}</em></div>
-              {isRest ? <p className="rest-copy">{tr('مشي خفيف، تمدد، ونوم كافٍ لمساعدة الجسم على التعافي.', 'Take an easy walk, stretch, and get enough sleep to support recovery.')}</p> : <ul>{localizedExercises.map((exercise) => <li key={exercise}><span>{exercise}</span></li>)}</ul>}
+              {isRest ? <p className="rest-copy">{tr('مشي خفيف، تمدد، ونوم كافٍ لمساعدة الجسم على التعافي.', 'Take an easy walk, stretch, and get enough sleep to support recovery.')}</p> : <ul>{localizedExercises.map(({ name, model }) => <li key={name}><span>{name}</span>{model ? <button type="button" className="x3d-open" onClick={() => open3D(model)} aria-label={`${name} 3D`}><Cube size={16} />3D</button> : null}</li>)}</ul>}
             </article>
           )
         })}

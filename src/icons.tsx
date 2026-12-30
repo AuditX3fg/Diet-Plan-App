@@ -6,8 +6,8 @@ import {
   Check as CheckGlyph, CheckCircle, CheckSquareOffset, ChefHat as ChefHatGlyph, Circle as CircleGlyph, CircleNotch, Clock, Cloud as CloudGlyph,
   Copy as CopyGlyph, DeviceMobile, DotsNine, DownloadSimple, Drop, Envelope, Eye as EyeGlyph, EyeSlash, FileArrowUp, FileText as FileTextGlyph,
   Fire, Fish, Flashlight as FlashlightGlyph, FloppyDisk, Grains, Heartbeat, House as HouseGlyph, Image as ImageGlyph, Info as InfoGlyph, Key,
-  LockKey, MagnifyingGlass, MagnifyingGlassPlus, Minus as MinusGlyph, Moon as MoonGlyph, Monitor, OrangeSlice, Package, PaperPlaneTilt,
-  PersonSimpleBike, PersonSimpleRun, PersonSimpleSwim, PersonSimpleTaiChi, PersonSimpleWalk, PlayCircle as PlayCircleGlyph, Plus as PlusGlyph,
+  LockKey, MagnifyingGlass, MagnifyingGlassPlus, Minus as MinusGlyph, Moon as MoonGlyph, Monitor, OrangeSlice, Package, PaperPlaneTilt, Pause as PauseGlyph,
+  PersonSimpleBike, PersonSimpleRun, PersonSimpleSwim, PersonSimpleTaiChi, PersonSimpleWalk, Cube as CubeGlyph, Play as PlayGlyph, PlayCircle as PlayCircleGlyph, Plus as PlusGlyph,
   Plant, Printer as PrinterGlyph, Pulse, Scales, ShareNetwork, ShieldCheck as ShieldCheckGlyph, ShoppingBagOpen, Shuffle, SignIn, SignOut,
   SlidersHorizontal as SlidersGlyph, SoccerBall, Sparkle, Sun as SunGlyph, Target as TargetGlyph, Timer as TimerGlyph, Translate, Trash,
   TrendDown, TrendUp, UploadSimple, User, UserCheck, UserCircle, UserPlus as UserPlusGlyph, Users, VideoCamera, VideoCameraSlash, X as XGlyph,
@@ -74,6 +74,9 @@ export const Minus = icon(MinusGlyph)
 export const MonitorCog = icon(Monitor)
 export const Moon = icon(MoonGlyph)
 export const PackageSearch = icon(Package)
+export const Pause = icon(PauseGlyph)
+export const Play = icon(PlayGlyph)
+export const Cube = icon(CubeGlyph)
 export const PlayCircle = icon(PlayCircleGlyph)
 export const Plus = icon(PlusGlyph)
 export const Printer = icon(PrinterGlyph)
