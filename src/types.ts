@@ -101,6 +101,21 @@ export interface ReminderSettings {
   mealTimes: string[]
 }
 
+export type NutrientLevel = 'low' | 'moderate' | 'high'
+
+export interface ProductHealth {
+  levels: { nutrient: 'sugars' | 'salt' | 'fat' | 'saturated-fat'; level: NutrientLevel; amount?: number }[]
+  /** How processed it is, from 1 to 4. */
+  nova?: number
+  additives: string[]
+  allergens: string[]
+  traces: string[]
+  ingredientsKnown: boolean
+  palmOil?: boolean
+  vegan?: boolean
+  vegetarian?: boolean
+}
+
 export interface FoodProduct {
   id: string
   barcode?: string
@@ -117,6 +132,9 @@ export interface FoodProduct {
   serving: string
   servingEn?: string
   grade?: string
+  /** The database has the product but not its calories, so the zeros mean nothing. */
+  nutritionMissing?: boolean
+  health?: ProductHealth
 }
 
 export type DietMealId = 'breakfast' | 'snack' | 'lunch' | 'dinner'

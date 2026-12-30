@@ -1,11 +1,12 @@
 import type { FoodProduct } from '../types'
+import { mapProductHealth, type OffHealthFields } from './productHealth'
 
 export interface ProductSearchSource {
   products: FoodProduct[]
   source: 'usda-fooddata-central'
 }
 
-interface OffProduct {
+interface OffProduct extends OffHealthFields {
   code?: string
   product_name_ar?: string
   product_name_en?: string
@@ -14,11 +15,9 @@ interface OffProduct {
   image_front_small_url?: string
   nutrition_grades?: string
   nutriscore_grade?: string
-  serving_size?: string
-  nutriments?: Record<string, number>
 }
 
-const fields = 'code,product_name,product_name_en,product_name_ar,brands,image_front_small_url,nutrition_grades,nutriscore_grade,serving_size,nutriments'
+const fields = 'code,product_name,product_name_en,product_name_ar,brands,image_front_small_url,nutrition_grades,nutriscore_grade,nutriments,nova_group,nutrient_levels,additives_tags,allergens_tags,traces_tags,ingredients_analysis_tags,ingredients_n'
 const searchCache = new Map<string, FoodProduct[]>()
 
 interface UsdaFood {
@@ -53,7 +52,7 @@ function mapUsdaFood(food: UsdaFood): FoodProduct {
 
 export function mapOpenFoodFactsProduct(product: OffProduct): FoodProduct {
   const nutrients = product.nutriments ?? {}
-  const calories = nutrients['energy-kcal_100g'] ?? nutrients['energy-kcal_serving'] ?? nutrients['energy-kcal'] ?? 0
+  const calories = nutrients['energy-kcal_100g']
   const fallbackName = product.product_name_en || product.product_name || product.product_name_ar || 'Unnamed product'
   return {
     id: product.code || `off-${fallbackName}`,
@@ -63,13 +62,16 @@ export function mapOpenFoodFactsProduct(product: OffProduct): FoodProduct {
     brand: Array.isArray(product.brands) ? product.brands.join(', ') : product.brands,
     brandEn: Array.isArray(product.brands) ? product.brands.join(', ') : product.brands,
     imageUrl: product.image_front_small_url,
-    calories: Math.round(calories),
+    calories: Math.round(calories ?? 0),
+    nutritionMissing: calories === undefined || undefined,
     protein: Math.round((nutrients.proteins_100g ?? 0) * 10) / 10,
     carbs: Math.round((nutrients.carbohydrates_100g ?? 0) * 10) / 10,
     fat: Math.round((nutrients.fat_100g ?? 0) * 10) / 10,
-    serving: product.serving_size ? `الحصة ${product.serving_size}` : 'لكل ١٠٠غ',
-    servingEn: product.serving_size ? `Serving ${product.serving_size}` : 'Per 100 g',
-    grade: product.nutrition_grades || product.nutriscore_grade,
+    // Every number here is per 100 g, whatever the package calls a serving.
+    serving: 'لكل ١٠٠غ',
+    servingEn: 'Per 100 g',
+    grade: [product.nutrition_grades, product.nutriscore_grade].find((grade) => grade && /^[a-e]$/.test(grade)),
+    health: mapProductHealth(product),
     source: 'open-food-facts',
   }
 }

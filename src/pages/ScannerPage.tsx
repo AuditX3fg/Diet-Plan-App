@@ -4,7 +4,9 @@ import { mealGroups } from '../data'
 import { getActiveLanguage, tr } from '../i18n'
 import type { FoodProduct } from '../types'
 import { toArabicNumber } from '../utils'
+import { barcodeReader, type BarcodeReader } from '../services/barcode'
 import { lookupProductBarcode, searchProductsLive } from '../services/products'
+import { ProductHealthDetails } from '../components/ProductHealthDetails'
 
 interface ScannerPageProps {
   history: FoodProduct[]
@@ -74,16 +76,19 @@ export function ScannerPage({ history, shoppingList, onResult, onToggleShopping,
         setCameraDevices(devices)
         const track = stream.getVideoTracks()[0]
         if (!selectedDeviceId) {
-          const closeLens = devices.find((device) => /macro|ultra.?wide|0[.,]5|back.*ultra/i.test(device.label))
+          // The iPhone's combined lenses switch to the close one by themselves.
+          const closeLens = devices.find((device) => /triple|dual.?wide/i.test(device.label)) ?? devices.find((device) => /macro|ultra.?wide|0[.,]5|back.*ultra/i.test(device.label))
           setSelectedDeviceId(closeLens?.deviceId || track.getSettings().deviceId || '')
         }
         const capabilities = track.getCapabilities() as MediaTrackCapabilities & { zoom?: { min: number; max: number; step: number }; torch?: boolean }
         setZoomRange(capabilities.zoom ?? null)
         setTorchAvailable(Boolean(capabilities.torch))
         if (capabilities.zoom) setZoom((track.getSettings() as MediaTrackSettings & { zoom?: number }).zoom ?? capabilities.zoom.min)
-        const Detector = (window as unknown as { BarcodeDetector?: new (options: { formats: string[] }) => { detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]> } }).BarcodeDetector
-        if (!Detector) return
-        const detector = new Detector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] })
+        let detector: BarcodeReader
+        try { detector = await barcodeReader() } catch {
+          if (!cancelled) { setMessage(tr('تعذر تحميل قارئ الباركود. تأكد من الإنترنت أو أدخل الرقم يدوياً.', 'The barcode reader couldn’t load. Check your connection or type the number.')); setCameraOpen(false) }
+          return
+        }
         const detect = async () => {
           if (cancelled || !videoRef.current || detectingRef.current) return
           detectingRef.current = true
@@ -138,8 +143,18 @@ export function ScannerPage({ history, shoppingList, onResult, onToggleShopping,
     await track.applyConstraints({ advanced: [constraint] } as MediaTrackConstraints)
   }
 
+  /** Results found by name or saved earlier have no health details, but their barcode does. */
+  async function addHealth(product: FoodProduct) {
+    if (product.health || !product.barcode || product.id.startsWith('demo-')) return
+    try {
+      const { health, grade } = await lookupProductBarcode(product.barcode)
+      setResult((shown) => shown?.id === product.id ? { ...shown, health, grade: shown.grade ?? grade } : shown)
+    } catch { /* The rest of the result is still useful without them. */ }
+  }
+
   function chooseLiveResult(product: FoodProduct) {
     setResult(product)
+    void addHealth(product)
     setLiveResults([])
     setName(localizedProductName(product))
     onResult(product)
@@ -172,6 +187,7 @@ export function ScannerPage({ history, shoppingList, onResult, onToggleShopping,
     try {
       const product = kind === 'barcode' ? await fetchBarcode(value.trim()) : await searchByName(value.trim())
       setResult(product)
+      void addHealth(product)
       onResult(product)
     } catch (error) {
       setMessage(error instanceof Error && error.message === 'not-found' ? tr('لم نعثر على هذا المنتج. جرّب الاسم أو باركوداً آخر.', 'We couldn’t find this product. Try another name or barcode.') : tr('تعذر الوصول إلى قاعدة المنتجات. ما زال بإمكانك البحث في وجبات الخطة المحلية.', 'The product database is unavailable. You can still search the local meal catalogue.'))
@@ -186,16 +202,15 @@ export function ScannerPage({ history, shoppingList, onResult, onToggleShopping,
     setLoading(true)
     setMessage('')
     try {
-      const Detector = (window as unknown as { BarcodeDetector?: new (options: { formats: string[] }) => { detect(source: ImageBitmap): Promise<{ rawValue: string }[]> } }).BarcodeDetector
-      if (!Detector) throw new Error('unsupported')
+      const detector = await barcodeReader().catch(() => { throw new Error('unsupported') })
       const bitmap = await createImageBitmap(file)
-      const detected = await new Detector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }).detect(bitmap)
+      const detected = await detector.detect(bitmap)
       bitmap.close()
       if (!detected[0]?.rawValue) throw new Error('not-found')
       setBarcode(detected[0].rawValue)
       await runSearch('barcode', detected[0].rawValue)
     } catch (error) {
-      setMessage(error instanceof Error && error.message === 'unsupported' ? tr('المسح التلقائي غير مدعوم في هذا المتصفح. أدخل الباركود يدوياً.', 'Automatic scanning is not supported in this browser. Enter the barcode manually.') : tr('لم يظهر باركود واضح في الصورة. جرّب صورة أقرب أو أدخله يدوياً.', 'No clear barcode was detected. Try a closer image or enter it manually.'))
+      setMessage(error instanceof Error && error.message === 'unsupported' ? tr('تعذر تحميل قارئ الباركود. تأكد من الإنترنت أو أدخل الرقم يدوياً.', 'The barcode reader couldn’t load. Check your connection or type the number.') : tr('لم يظهر باركود واضح في الصورة. جرّب صورة أقرب أو أدخله يدوياً.', 'No clear barcode was detected. Try a closer image or enter it manually.'))
       setLoading(false)
     }
     event.target.value = ''
@@ -231,7 +246,7 @@ export function ScannerPage({ history, shoppingList, onResult, onToggleShopping,
             </div> : <div className="camera-zone">
               <span><Camera size={28} /></span><div><b>{tr('ماسح قريب مباشر', 'Live close-focus scanner')}</b><p>{tr('يستخدم أفضل عدسة خلفية يتيحها المتصفح مع التركيز والتكبير.', 'Uses the best rear lens exposed by your browser, with focus and zoom assistance.')}</p></div>
               <div className="camera-actions"><button className="primary-btn" onClick={() => setCameraOpen(true)}><Video size={16} /> {tr('فتح الماسح', 'Open scanner')}</button><button className="soft-btn" onClick={() => fileRef.current?.click()}><Image size={16} /> {tr('صورة', 'Photo')}</button></div>
-              <input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={handleImage} hidden />
+              <input ref={fileRef} type="file" accept="image/*" onChange={handleImage} hidden />
             </div>}
             <div className="scan-separator"><span>{tr('أو', 'OR')}</span></div>
             <form className="search-form" onSubmit={submitBarcode}><label><Barcode size={17} /><input inputMode="numeric" value={barcode} onChange={(event) => setBarcode(event.target.value)} placeholder={tr('أدخل رقم الباركود', 'Enter barcode number')} /></label><button className="primary-btn" disabled={loading}>{loading ? <LoaderCircle className="spin" size={17} /> : <Search size={17} />} {tr('بحث', 'Search')}</button></form>
@@ -242,12 +257,12 @@ export function ScannerPage({ history, shoppingList, onResult, onToggleShopping,
           </div>
 
           <aside className="scan-result card-surface">
-            {!result ? <div className="empty-state"><PackageSearch size={32} /><b>{tr('ستظهر النتيجة هنا', 'Your result will appear here')}</b><p>{tr('جرّب الرمز 5285000550014 لعرض مثال يعمل دون اتصال.', 'Try 5285000550014 for an offline example.')}</p></div> : <><div className="product-head">{result.imageUrl ? <img src={result.imageUrl} alt="" /> : <span><PackageSearch size={22} /></span>}<div><small>{localizedBrand(result) || tr('منتج غذائي', 'Food product')}</small><h3>{localizedProductName(result)}</h3><p>{localizedServing(result)}</p></div>{result.grade && <i className={`grade grade-${result.grade}`}>{result.grade.toUpperCase()}</i>}</div><div className="product-calories"><b>{toArabicNumber(result.calories)}</b><span>{tr('سعرة حرارية', 'kcal')}</span></div><div className="product-macros"><div><small>{tr('بروتين', 'Protein')}</small><b>{toArabicNumber(result.protein)}g</b></div><div><small>{tr('كربوهيدرات', 'Carbohydrates')}</small><b>{toArabicNumber(result.carbs)}g</b></div><div><small>{tr('دهون', 'Fat')}</small><b>{toArabicNumber(result.fat)}g</b></div></div><button className={inList ? 'soft-btn product-save saved' : 'primary-btn product-save'} onClick={() => onToggleShopping(result)}>{inList ? <><Check size={16} /> {tr('تمت الإضافة', 'Added')}</> : <><ShoppingBasket size={16} /> {tr('أضف لقائمتي', 'Add to my list')}</>}</button></>}
+            {!result ? <div className="empty-state"><PackageSearch size={32} /><b>{tr('ستظهر النتيجة هنا', 'Your result will appear here')}</b><p>{tr('جرّب الرمز 5285000550014 لعرض مثال يعمل دون اتصال.', 'Try 5285000550014 for an offline example.')}</p></div> : <><div className="product-head">{result.imageUrl ? <img src={result.imageUrl} alt="" /> : <span><PackageSearch size={22} /></span>}<div><small>{localizedBrand(result) || tr('منتج غذائي', 'Food product')}</small><h3>{localizedProductName(result)}</h3><p>{localizedServing(result)}</p></div>{result.grade && /^[a-e]$/.test(result.grade) && <i className={`grade grade-${result.grade}`} title={tr('تقييم Nutri-Score من A إلى E', 'Nutri-Score, from A to E')}>{result.grade.toUpperCase()}</i>}</div><div className="product-calories"><b>{result.nutritionMissing ? '—' : toArabicNumber(result.calories)}</b><span>{tr('سعرة حرارية', 'kcal')}</span></div><div className="product-macros"><div><small>{tr('بروتين', 'Protein')}</small><b>{result.nutritionMissing ? '—' : `${toArabicNumber(result.protein)}g`}</b></div><div><small>{tr('كربوهيدرات', 'Carbohydrates')}</small><b>{result.nutritionMissing ? '—' : `${toArabicNumber(result.carbs)}g`}</b></div><div><small>{tr('دهون', 'Fat')}</small><b>{result.nutritionMissing ? '—' : `${toArabicNumber(result.fat)}g`}</b></div></div><ProductHealthDetails product={result} /><button className={inList ? 'soft-btn product-save saved' : 'primary-btn product-save'} onClick={() => onToggleShopping(result)}>{inList ? <><Check size={16} /> {tr('تمت الإضافة', 'Added')}</> : <><ShoppingBasket size={16} /> {tr('أضف لقائمتي', 'Add to my list')}</>}</button></>}
           </aside>
         </section>
       )}
 
-      {history.length > 0 && mode === 'scan' && <section className="scan-history card-surface"><div className="section-heading compact"><div><p className="eyebrow">{tr('آخر عمليات البحث', 'Recent searches')}</p><h3>{tr('السجل', 'History')}</h3></div><button className="text-action danger" onClick={onClearHistory}>{tr('مسح السجل', 'Clear history')}</button></div><div>{history.map((product) => <button key={`${product.id}-${product.name}`} onClick={() => setResult(product)}><span><PackageSearch size={22} /></span><p><b>{localizedProductName(product)}</b><small>{localizedBrand(product) || product.barcode}</small></p><em>{toArabicNumber(product.calories)} {tr('سعرة', 'kcal')}</em></button>)}</div></section>}
+      {history.length > 0 && mode === 'scan' && <section className="scan-history card-surface"><div className="section-heading compact"><div><p className="eyebrow">{tr('آخر عمليات البحث', 'Recent searches')}</p><h3>{tr('السجل', 'History')}</h3></div><button className="text-action danger" onClick={onClearHistory}>{tr('مسح السجل', 'Clear history')}</button></div><div>{history.map((product) => <button key={`${product.id}-${product.name}`} onClick={() => { setResult(product); void addHealth(product) }}><span><PackageSearch size={22} /></span><p><b>{localizedProductName(product)}</b><small>{localizedBrand(product) || product.barcode}</small></p><em>{product.nutritionMissing ? '—' : toArabicNumber(product.calories)} {tr('سعرة', 'kcal')}</em></button>)}</div></section>}
     </div>
   )
 }
