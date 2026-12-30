@@ -3,7 +3,7 @@ import { ArrowRightLeft, Cloud, Cube, Dumbbell, HeartPulse, LoaderCircle, PlayCi
 import { aliTrainingDays, exerciseName, hasAssignedTrainingLibrary, isAliSaadeAccount, type TrainingDayDefinition } from '../aliTraining'
 import { CoachProgram } from '../components/CoachProgram'
 import { sportOptions } from '../data'
-import { match3D, Open3D } from '../exercises3d'
+import { match3D, Open3D, sessionMoves3D, sessionNote3D } from '../exercises3d'
 import { getActiveLanguage, tr } from '../i18n'
 import { createCloudTrainingVideoUrl, deleteCloudTrainingVideo, listCloudTrainingVideos, moveCloudTrainingVideo, updateCloudWorkoutPreference, uploadCloudTrainingVideo, type CloudTrainingVideo } from '../services/cloud'
 import type { SportPreference, UserAccount, UserProfile } from '../types'
@@ -295,11 +295,11 @@ function WorkoutProgram({ account, profile, preference, onPreferenceChange, onAc
         {days.map((day, index) => {
           const sessionIndex = [0, 1, -1, 2, -1, 3, -1][index]
           const isRest = sessionIndex === -1
-          const localizedExercises = isRest ? [] : sessions[sessionIndex].map((exercise, exerciseIndex) => { const english = englishSportSessions[preference][sessionIndex][exerciseIndex]; return { name: tr(exercise, english), model: match3D(english) } })
+          const localizedExercises = isRest ? [] : sessions[sessionIndex].map((exercise, exerciseIndex) => { const english = englishSportSessions[preference][sessionIndex][exerciseIndex]; return { name: tr(exercise, english), model: match3D(english), moves: sessionMoves3D(english), note: sessionNote3D(english) } })
           return (
             <article key={day} className={isRest ? 'workout-day card-surface rest' : 'workout-day card-surface'}>
               <div className="workout-day-head"><span><SportIcon id={isRest ? 'rest' : preference} size={22} /></span><div><small>{tr(day, daysEn[index])}</small><b>{isRest ? tr('راحة واستشفاء', 'Rest and recovery') : `${tr('الجلسة', 'Session')} ${toArabicNumber(sessionIndex + 1)}`}</b></div><em><Timer size={13} /> {isRest ? tr('نشاط خفيف', 'Light activity') : tr('٣٠–٦٠ د', '30–60 min')}</em></div>
-              {isRest ? <p className="rest-copy">{tr('مشي خفيف، تمدد، ونوم كافٍ لمساعدة الجسم على التعافي.', 'Take an easy walk, stretch, and get enough sleep to support recovery.')}</p> : <ul>{localizedExercises.map(({ name, model }) => <li key={name}><span>{name}</span>{model ? <button type="button" className="x3d-open" onClick={() => open3D(model)} aria-label={`${name} 3D`}><Cube size={16} />3D</button> : null}</li>)}</ul>}
+              {isRest ? <p className="rest-copy">{tr('مشي خفيف، تمدد، ونوم كافٍ لمساعدة الجسم على التعافي.', 'Take an easy walk, stretch, and get enough sleep to support recovery.')}</p> : <ul>{localizedExercises.map(({ name, model, moves, note }) => <li key={name}><span>{name}</span>{model ? <button type="button" className="x3d-open" onClick={() => open3D(model)} aria-label={`${name} 3D`}><Cube size={16} />3D</button> : null}{moves.length ? <div className="x3d-moves" role="group" aria-label={`${name} 3D`}>{note ? <small>{tr(...note)}</small> : null}{moves.map((move) => <button key={move.id} type="button" onClick={() => open3D(move.id)}><Cube size={16} />{tr(move.ar, move.en)}</button>)}</div> : null}</li>)}</ul>}
             </article>
           )
         })}

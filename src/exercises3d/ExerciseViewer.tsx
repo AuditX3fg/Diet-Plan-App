@@ -28,7 +28,7 @@ export function ExerciseViewer({ exercise }: { exercise: Exercise3D }) {
     canvas.addEventListener('wheel', (event) => { if (!event.ctrlKey) event.stopImmediatePropagation() }, { capture: true })
     stage.current!.prepend(canvas)
     try {
-      player.current = new ExercisePlayer(canvas, { data: EXERCISE_DATA, accent: 0xf0444f, onMuscle: (picked) => { showForm('', false); setMuscle((current) => picked === current ? 0 : picked) } })
+      player.current = new ExercisePlayer(canvas, { data: EXERCISE_DATA, accent: 0x03d173, onMuscle: (picked) => { showForm('', false); setMuscle((current) => picked === current ? 0 : picked) } })
     } catch { setState('unsupported') }
     return () => {
       player.current?.dispose()
