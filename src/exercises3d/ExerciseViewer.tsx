@@ -78,7 +78,7 @@ export function ExerciseViewer({ exercise }: { exercise: Exercise3D }) {
         <button type="button" className="good-form" aria-pressed={!wrong} onClick={() => showForm(mistake || exercise.mistakes[0][0], false)}>{tr('الحركة الصح', 'Correct form')}</button>
         <button type="button" className="bad-form" aria-pressed={wrong} onClick={() => showForm(mistake || exercise.mistakes[0][0], true)}>{tr('الحركة الغلط', 'Wrong form')}</button>
       </div><div className="x3d-chips">
-        {exercise.mistakes.map(([id, , label]) => <button key={id} type="button" className={wrong ? 'bad-form' : 'good-form'} aria-pressed={mistake === id} onClick={() => { if (mistake === id && wrong) showForm('', false); else showForm(id, true) }}>{tr(catalog.mistakes[label] ?? label, label)}</button>)}
+        {exercise.mistakes.map(([id, , label]) => <button key={id} type="button" className={wrong ? 'bad-form' : 'good-form'} aria-pressed={mistake === id} onClick={() => showForm(id, wrong)}>{tr(catalog.mistakes[label] ?? label, label)}</button>)}
       </div></section> : null}
       {exercise.muscles.length ? <section className="x3d-part"><h3>{tr('العضلات اللي بتشتغل', 'Working muscles')}</h3><ul className="x3d-muscles">
         {exercise.muscles.map(([name, share], index) => <li key={name}><button type="button" aria-pressed={muscle === index + 1} onClick={() => { if (mistake) showForm('', false); setMuscle(muscle === index + 1 ? 0 : index + 1) }}><span>{tr(musclesAr[name] ?? name, name)}</span><i><b style={{ width: `${Math.round(share * 100)}%` }} /></i></button></li>)}
