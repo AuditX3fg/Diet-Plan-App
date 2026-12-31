@@ -19,13 +19,13 @@ const sources = [
     text: ['منحسب ٧٧٠٠ سعرة لكل كيلو، وهي قاعدة قديمة ومبسّطة. هالدراسة بتبيّن إنو الوزن بالحقيقة بيتغيّر أبطأ.', 'We count 7,700 kcal for each kilo, an old and simple rule. This study shows that real weight change is slower.'] },
   { url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5819889/', name: 'AHA, ACC and TOS guideline, 2013',
     title: ['قدّيش منخفّف', 'How much we cut'],
-    text: ['ما منخفّف أكتر من ٧٥٠ سعرة باليوم، وما مننزل تحت ١٢٠٠. الدليل بيقترح ١٢٠٠ لـ١٥٠٠ للنساء و١٥٠٠ لـ١٨٠٠ للرجال لخسارة الوزن.', 'Never more than 750 kcal a day, and never below 1,200. For weight loss, the guideline suggests 1,200 to 1,500 for women and 1,500 to 1,800 for men.'] },
+    text: ['ما منخفّف أكتر من ٧٥٠ سعرة باليوم. وما منخفّف تحت ١٢٠٠ للنساء أو ١٥٠٠ للرجال، وهيدي أقل أرقام بيقترحها الدليل لخسارة الوزن.', 'Never more than 750 kcal a day. We do not cut below 1,200 for women or 1,500 for men, the lowest levels this guideline suggests for weight loss.'] },
   { url: 'https://pubmed.ncbi.nlm.nih.gov/28642676/', name: 'International Society of Sports Nutrition, 2017',
     title: ['البروتين', 'Protein'],
     text: ['١٫٦ لـ١٫٨ غرام لكل كيلو. الجمعية بتقترح ١٫٤ لـ٢ لمعظم اللي بيتمرّنوا.', '1.6 to 1.8 g per kilo. The society suggests 1.4 to 2 for most people who exercise.'] },
   { url: 'https://www.who.int/news/item/17-07-2023-who-updates-guidelines-on-fats-and-carbohydrates', name: 'World Health Organization, 2023',
     title: ['الدهون والكارب', 'Fat and carbs'],
-    text: ['منبلّش بـ٠٫٨ غرام دهون لكل كيلو، وهيدا اختيارنا، والباقي كارب. المنظمة بتنصح إنو الدهون ما تزيد عن ٣٠٪ من السعرات.', 'We start from 0.8 g of fat per kilo, which is our own choice, and the rest is carbs. WHO advises keeping fat to 30% of calories or less.'] },
+    text: ['٠٫٨ غرام دهون لكل كيلو، وهيدا اختيارنا، بس مش أكتر من ٣٠٪ من السعرات متل ما بتنصح المنظمة. والباقي كارب.', '0.8 g of fat per kilo, which is our own choice, but never above the 30% of calories that WHO advises. The rest is carbs.'] },
 ] as const
 
 export function NumberSources() {

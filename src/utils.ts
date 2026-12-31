@@ -182,12 +182,15 @@ export function calculateHealthMetrics(profile: UserProfile) {
   const bmr = 10 * weight + 6.25 * height - 5 * age + (profile.gender === 'male' ? 5 : -161)
   const tdee = bmr * activityFactors[profile.activityLevel]
   const changeKg = goalDirectionValid && profile.goal !== 'maintain' ? Math.abs(weight - targetWeight) : 0
-  const weeklyChange = changeKg / goalWeeks
   const dailyDelta = Math.min(750, Math.max(0, (changeKg * 7700) / (goalWeeks * 7)))
   const adjustedCalories = !goalDirectionValid || profile.goal === 'maintain' ? tdee : profile.goal === 'lose' ? tdee - dailyDelta : tdee + Math.max(250, dailyDelta)
-  const targetCalories = Math.min(5000, Math.max(1200, Math.round(adjustedCalories)))
+  // Weight loss never cuts a man below 1,500 kcal (women: 1,200). Someone who burns less than that is not cut at all.
+  const cutFloor = goalDirectionValid && profile.goal === 'lose' && profile.gender === 'male' ? Math.min(1500, tdee) : 0
+  const targetCalories = Math.min(5000, Math.max(1200, Math.round(Math.max(adjustedCalories, cutFloor))))
+  // The pace these calories really give, which is slower than asked when a limit above applies.
+  const weeklyChange = changeKg ? Math.max(0, profile.goal === 'lose' ? tdee - targetCalories : targetCalories - tdee) * 7 / 7700 : 0
   const desiredProtein = Math.min(400, Math.round(weight * (profile.goal === 'maintain' ? 1.6 : 1.8)))
-  const desiredFat = Math.min(200, Math.round(weight * 0.8))
+  const desiredFat = Math.min(200, Math.round(weight * 0.8), Math.floor((targetCalories * 0.3) / 9))
   const minimumCarbCalories = 40 * 4
   const desiredProteinAndFatCalories = desiredProtein * 4 + desiredFat * 9
   const macroScale = Math.min(1, Math.max(0, targetCalories - minimumCarbCalories) / desiredProteinAndFatCalories)
