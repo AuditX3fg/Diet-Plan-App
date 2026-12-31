@@ -1,0 +1,4 @@
+CFBundleDisplayName = "توازن";
+NSCameraUsageDescription = "توازن بيستعمل الكاميرا ليقرا باركود الأكل ولتصوير فيديوهات التمارين اللي بتختار ترفعها.";
+NSMicrophoneUsageDescription = "توازن بيسجّل الصوت بس لما تصوّر فيديو تمرين لترفعو.";
+NSPhotoLibraryUsageDescription = "توازن بيفتح الصور والفيديوهات اللي بتختارها، ليقرا باركود أو ليرفع فيديو تمرين.";

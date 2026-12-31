@@ -267,7 +267,8 @@ export function WeightGraph({ entries, goal }: { entries: { date: string; value:
       : diff === null ? tr('أول قياس', 'First measurement') : `${diff > 0 ? '+' : diff < 0 ? '−' : ''}${toArabicNumber(Math.abs(diff).toFixed(1))} ${kg} ${tr('عن القياس اللي قبلو', 'since the one before')}`
   const top = points.reduce((best, point) => point.v > best.v ? point : best), bottom = points.reduce((best, point) => point.v < best.v ? point : best)
   const ends = !ahead && top.v !== bottom.v ? [top, bottom] : []
-  const names = 1 + Math.max(1, Math.min(4, Math.floor((width - axis) / 105)))
+  // Never more names than days, so a new account's first weight shows its date once.
+  const names = Math.min(1 + Math.max(1, Math.min(4, Math.floor((width - axis) / 105))), 1 + Math.round(((ahead ? arrive! : last.t) - first.t) / DAY))
   return (
     <div className="tg-weight">
       <div className="tg-top">
@@ -291,7 +292,7 @@ export function WeightGraph({ entries, goal }: { entries: { date: string; value:
             </g>
             {at === null ? ends.map((point, index) => <text key={index} className="tg-end" x={clamp(x(point.t), 22, width - 22)} y={y(point.v) + (index ? 24 : -14)} textAnchor="middle">{toArabicNumber(point.v.toFixed(1))}</text>) : null}
             {goal > v0 && goal < v1 ? <text className="tg-end" x={rtl ? 0 : width} y={y(goal) + 20} textAnchor={rtl ? 'start' : 'end'}>{tr('الهدف', 'Goal')} {toArabicNumber(goal)}</text> : null}
-            {Array.from({ length: names }, (_, index) => { const part = index / (names - 1), t = t0 + (t1 - t0) * part, start = part === 0, end = part === 1; return <text key={index} x={start ? (rtl ? width - axis : axis) : end ? (rtl ? 0 : width) : x(t)} y={height - 8} textAnchor={start ? (rtl ? 'end' : 'start') : end ? (rtl ? 'start' : 'end') : 'middle'}>{day(t)}</text> })}
+            {Array.from({ length: names }, (_, index) => { const part = names > 1 ? index / (names - 1) : 0, t = t0 + (t1 - t0) * part, start = part === 0, end = part === 1; return <text key={index} x={start ? (rtl ? width - axis : axis) : end ? (rtl ? 0 : width) : x(t)} y={height - 8} textAnchor={start ? (rtl ? 'end' : 'start') : end ? (rtl ? 'start' : 'end') : 'middle'}>{day(t)}</text> })}
           </svg>
         </div>
       </div>

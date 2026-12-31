@@ -1,6 +1,7 @@
 import type { AccountUpdateInput, ImportedDietPlan, UserAccount } from '../types'
 import { sendWelcomeEmail } from './recoveryEmail'
-import { cloudLogin, cloudLogout, cloudOfflineReset, cloudRegister, isCloudConfigured, saveCloudState, updateCloudAccount } from './cloud'
+import { discardAutosave } from './autosave'
+import { cloudLogin, cloudLogout, cloudOfflineReset, cloudRegister, deleteCloudAccount, forgetCloudSession, isCloudConfigured, saveCloudState, updateCloudAccount } from './cloud'
 
 const ACCOUNTS_KEY = 'tawazon-accounts-v1'
 const SESSION_KEY = 'tawazon-session-v1'
@@ -167,6 +168,23 @@ export function signOut() {
     void cloudLogout()
     return
   }
+  window.localStorage.removeItem(SESSION_KEY)
+}
+
+/** Deletes the account for good, then removes everything it kept on this device. */
+export async function deleteAccount(accountId: string, password: string) {
+  if (isCloudConfigured()) await deleteCloudAccount(password)
+  else {
+    const accounts = loadAccounts()
+    const account = accounts.find((item) => item.id === accountId)
+    if (!account || await hashSecret(password, account.passwordSalt) !== account.passwordHash) throw new Error('Password is incorrect.')
+    saveAccounts(accounts.filter((item) => item.id !== accountId))
+  }
+  discardAutosave(accountId)
+  forgetCloudSession()
+  const prefix = accountStorageKey(accountId, '')
+  Object.keys(window.localStorage).filter((key) => key.startsWith(prefix)).forEach((key) => window.localStorage.removeItem(key))
+  window.localStorage.removeItem(CLOUD_ACCOUNT_KEY)
   window.localStorage.removeItem(SESSION_KEY)
 }
 

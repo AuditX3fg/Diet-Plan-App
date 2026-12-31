@@ -1,4 +1,5 @@
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react'
+import { isNativeApp } from '../native'
 import { Barcode, Camera, Check, Flashlight, Image, LoaderCircle, PackageSearch, Search, ShoppingBasket, Trash2, Video, VideoOff } from '../icons'
 import { mealGroups } from '../data'
 import { getActiveLanguage, tr } from '../i18n'
@@ -196,6 +197,19 @@ export function ScannerPage({ history, shoppingList, onResult, onToggleShopping,
     }
   }
 
+  async function openPhoneScanner() {
+    setMessage('')
+    try {
+      const { scanWithPhone } = await import('../services/phoneScanner')
+      const code = await scanWithPhone()
+      if (!code) return
+      setBarcode(code)
+      await runSearch('barcode', code)
+    } catch (error) {
+      setMessage(error instanceof Error && error.message === 'not-a-product' ? tr('هيدا مش باركود منتج. جرّب الخطوط والأرقام على العبوة.', 'That isn’t a product barcode. Try the lines and numbers on the package.') : tr('تعذر فتح الكاميرا. اسمح بالوصول أو استخدم صورة من المعرض.', 'Camera could not open. Allow camera access or choose a gallery image.'))
+    }
+  }
+
   async function handleImage(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (!file) return
@@ -244,8 +258,8 @@ export function ScannerPage({ history, shoppingList, onResult, onToggleShopping,
                 <button className="soft-btn" onClick={() => setCameraOpen(false)}><VideoOff size={15} /> {tr('إغلاق', 'Close')}</button>
               </div>
             </div> : <div className="camera-zone">
-              <span><Camera size={28} /></span><div><b>{tr('ماسح قريب مباشر', 'Live close-focus scanner')}</b><p>{tr('يستخدم أفضل عدسة خلفية يتيحها المتصفح مع التركيز والتكبير.', 'Uses the best rear lens exposed by your browser, with focus and zoom assistance.')}</p></div>
-              <div className="camera-actions"><button className="primary-btn" onClick={() => setCameraOpen(true)}><Video size={16} /> {tr('فتح الماسح', 'Open scanner')}</button><button className="soft-btn" onClick={() => fileRef.current?.click()}><Image size={16} /> {tr('صورة', 'Photo')}</button></div>
+              <span><Camera size={28} /></span><div><b>{tr('ماسح قريب مباشر', 'Live close-focus scanner')}</b><p>{isNativeApp ? tr('وجّه الكاميرا على خطوط الباركود، وبتطلع القيم لحالها.', 'Point the camera at the barcode lines and the values appear by themselves.') : tr('يستخدم أفضل عدسة خلفية يتيحها المتصفح مع التركيز والتكبير.', 'Uses the best rear lens exposed by your browser, with focus and zoom assistance.')}</p></div>
+              <div className="camera-actions"><button className="primary-btn" onClick={() => { if (isNativeApp) void openPhoneScanner(); else setCameraOpen(true) }}><Video size={16} /> {tr('فتح الماسح', 'Open scanner')}</button><button className="soft-btn" onClick={() => fileRef.current?.click()}><Image size={16} /> {tr('صورة', 'Photo')}</button></div>
               <input ref={fileRef} type="file" accept="image/*" onChange={handleImage} hidden />
             </div>}
             <div className="scan-separator"><span>{tr('أو', 'OR')}</span></div>

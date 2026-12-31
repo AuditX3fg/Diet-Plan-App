@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
+  ArrowLeft,
   Bell,
   CalendarRange,
   ProgressIcon,
@@ -18,6 +19,8 @@ import {
   Sun,
   X,
 } from '../icons'
+import { look, matchSystemBars, onBackButton } from '../native'
+import { hasNativeTabBar, useNativeTabBar } from '../tabBar'
 import type { Language, View } from '../types'
 
 interface LayoutProps {
@@ -63,7 +66,38 @@ export function Layout({ children, view, onViewChange, darkMode, onToggleTheme, 
   const exploreLabel = language === 'ar' ? 'المزيد من الأدوات' : language === 'fr' ? 'Plus d’outils' : 'More tools'
   const visibleNavItems = navItems.filter(({ id }) => id !== 'admin' || isSuperAdmin)
   const visibleMobileMoreItems = mobileMoreItems.filter(({ id }) => id !== 'admin' || isSuperAdmin)
+  const phone = look !== 'web'
+  const title = view === 'today' ? `${language === 'ar' ? 'أهلاً' : language === 'fr' ? 'Bonjour' : 'Hello'} ${userName.split(' ')[0]}` : languageLabels[view]
+  const insideMore = visibleMobileMoreItems.some(({ id }) => id === view)
+  // iPhone: More is a page of its own, and the pages in it lead back to it, as in Apple's own tab bars.
+  const morePage = look === 'ios' && mobileMenuOpen
+  const pageTitle = morePage ? moreLabel : title
+  const [scrolled, setScrolled] = useState(false)
   const moreActive = mobileMenuOpen || visibleMobileMoreItems.some(({ id }) => id === view)
+
+  useEffect(() => { matchSystemBars(darkMode, document.querySelector('.app-shell')); return () => matchSystemBars(false) }, [darkMode])
+  useEffect(() => onBackButton(() => {
+    if (mobileMenuOpen) setMobileMenuOpen(false)
+    else if (notificationsOpen) setNotificationsOpen(false)
+    else if (view !== 'today') onViewChange('today')
+    else return false
+    return true
+  }), [mobileMenuOpen, notificationsOpen, view])
+
+  useEffect(() => {
+    if (!phone) return
+    const update = () => setScrolled(window.scrollY > 44)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [phone])
+  useEffect(() => { if (phone) window.scrollTo(0, 0) }, [phone, view, morePage])
+
+  useNativeTabBar({
+    language, dark: darkMode, selected: moreActive ? 'more' : view,
+    items: [...mobilePrimaryItems.map(({ id }) => ({ id: id as string, title: languageLabels[id] })), { id: 'more', title: moreLabel }],
+    onSelect: (id) => { if (id === 'more') setMobileMenuOpen(true); else navigate(id as View) },
+  })
 
   function navigate(nextView: View) {
     onViewChange(nextView)
@@ -95,10 +129,22 @@ export function Layout({ children, view, onViewChange, darkMode, onToggleTheme, 
       </aside>
 
       <main className="main-area">
-        <header className="topbar">
+        {phone ? <>
+          <div className={scrolled ? 'app-bar scrolled' : 'app-bar'}>
+            <div className="app-bar-start">{look === 'ios' && insideMore && !morePage ? <button className="bar-btn" onClick={() => setMobileMenuOpen(true)} aria-label={language === 'ar' ? 'رجوع إلى المزيد' : language === 'fr' ? 'Retour à Plus' : 'Back to More'}><ArrowLeft size={22} /></button> : null}</div>
+            <strong className="app-bar-title" aria-hidden>{pageTitle}</strong>
+            <div className="app-bar-actions">
+              <button className="bar-btn notification" aria-label={language === 'ar' ? 'الإشعارات' : 'Notifications'} aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((value) => !value)}><Bell size={22} /><span /></button>
+              <button className="bar-avatar" onClick={() => navigate('profile')} aria-label={languageLabels.profile}>{userName.trim().slice(0, 1) || (language === 'ar' ? 'م' : 'U')}</button>
+              {notificationsOpen && <div className="notification-popover"><b>{language === 'ar' ? 'تذكيرات اليوم' : 'Today’s reminders'}</b><button onClick={() => { onViewChange('today'); setNotificationsOpen(false) }}>{language === 'ar' ? 'تبقّى لك من هدف الماء اليوم' : 'You still have water left in today’s goal'}</button><button onClick={() => { onViewChange('habits'); setNotificationsOpen(false) }}>{language === 'ar' ? 'حدّث مهام المتابعة قبل نهاية اليوم' : 'Update your tracker before the day ends'}</button></div>}
+            </div>
+          </div>
+          {notificationsOpen && <button className="popover-away" aria-label={language === 'ar' ? 'إغلاق' : 'Close'} onClick={() => setNotificationsOpen(false)} />}
+          <header className="big-title">{view === 'today' && !morePage ? <p>{currentDate}</p> : null}<h1>{pageTitle}</h1></header>
+        </> : <header className="topbar">
           <div>
             <p className="eyebrow">{currentDate}</p>
-            <h1>{view === 'today' ? `${language === 'ar' ? 'أهلاً' : language === 'fr' ? 'Bonjour' : 'Hello'} ${userName.split(' ')[0]}` : languageLabels[view]}</h1>
+            <h1>{title}</h1>
           </div>
           <div className="topbar-actions">
             <button className="round-btn" onClick={onToggleTheme} aria-label={language === 'ar' ? 'تبديل المظهر' : 'Toggle theme'}>
@@ -111,28 +157,31 @@ export function Layout({ children, view, onViewChange, darkMode, onToggleTheme, 
             <button className="top-avatar" onClick={() => onViewChange('profile')}>{userName.trim().slice(0, 1) || (language === 'ar' ? 'م' : 'U')}</button>
             {notificationsOpen && <div className="notification-popover"><b>{language === 'ar' ? 'تذكيرات اليوم' : 'Today’s reminders'}</b><button onClick={() => { onViewChange('today'); setNotificationsOpen(false) }}>{language === 'ar' ? 'تبقّى لك من هدف الماء اليوم' : 'You still have water left in today’s goal'}</button><button onClick={() => { onViewChange('habits'); setNotificationsOpen(false) }}>{language === 'ar' ? 'حدّث مهام المتابعة قبل نهاية اليوم' : 'Update your tracker before the day ends'}</button></div>}
           </div>
-        </header>
-        <div className="page-wrap">{children}</div>
+        </header>}
+        {morePage ? <div className="page-wrap"><div className="more-list card-surface">{visibleMobileMoreItems.map(({ id, icon: Icon }) => <button key={id} data-place={id} onClick={() => navigate(id)}><span><Icon size={18} solid /></span><b>{languageLabels[id]}</b><ArrowLeft size={16} /></button>)}</div></div> : null}
+        <div className="page-wrap" hidden={morePage}>{children}</div>
       </main>
 
-      {mobileMenuOpen && <button className="mobile-nav-scrim" aria-label={language === 'ar' ? 'إغلاق قائمة المزيد' : 'Close more menu'} onClick={() => setMobileMenuOpen(false)} />}
-      {mobileMenuOpen && <section className="mobile-more-menu card-surface" aria-label={exploreLabel}>
+      {look === 'android' && (view === 'today' || view === 'plan') && !mobileMenuOpen ? <button className="fab" onClick={() => navigate('scanner')}><ScanLine size={24} /><span>{languageLabels.scanner}</span></button> : null}
+
+      {mobileMenuOpen && !morePage && <button className="mobile-nav-scrim" aria-label={language === 'ar' ? 'إغلاق قائمة المزيد' : 'Close more menu'} onClick={() => setMobileMenuOpen(false)} />}
+      {mobileMenuOpen && !morePage && <section className="mobile-more-menu card-surface" aria-label={exploreLabel}>
         <header><b>{exploreLabel}</b><button onClick={() => setMobileMenuOpen(false)} aria-label={language === 'ar' ? 'إغلاق' : 'Close'}><X size={19} /></button></header>
         <div>{visibleMobileMoreItems.map(({ id, icon: Icon }) => <button key={id} className={view === id ? 'active' : ''} onClick={() => navigate(id)}><span><Icon size={24} solid={view === id} /></span><b>{languageLabels[id]}</b></button>)}</div>
       </section>}
 
-      <nav className="bottom-nav" aria-label={language === 'ar' ? 'التنقل الرئيسي للهاتف' : 'Mobile navigation'}>
+      {hasNativeTabBar ? null : <nav className="bottom-nav" aria-label={language === 'ar' ? 'التنقل الرئيسي للهاتف' : 'Mobile navigation'}>
         {mobilePrimaryItems.map(({ id, icon: Icon }) => (
-          <button key={id} className={view === id ? 'active' : ''} onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined}>
-            <span className="bottom-nav-icon"><Icon size={24} solid={view === id} /></span>
+          <button key={id} className={view === id && !morePage ? 'active' : ''} onClick={() => navigate(id)} aria-current={view === id && !morePage ? 'page' : undefined}>
+            <span className="bottom-nav-icon"><Icon size={24} solid={view === id && !morePage} /></span>
             <span className="bottom-nav-label">{languageLabels[id]}</span>
           </button>
         ))}
-        <button className={moreActive ? 'active' : ''} onClick={() => setMobileMenuOpen((value) => !value)} aria-expanded={mobileMenuOpen}>
+        <button className={moreActive ? 'active' : ''} onClick={() => setMobileMenuOpen((value) => look === 'ios' || !value)} aria-expanded={mobileMenuOpen}>
           <span className="bottom-nav-icon"><LayoutGrid size={24} solid={moreActive} /></span>
           <span className="bottom-nav-label">{moreLabel}</span>
         </button>
-      </nav>
+      </nav>}
     </div>
   )
 }

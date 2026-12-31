@@ -1,0 +1,172 @@
+/* The Android app, in Google's Material 3: one tonal colour scheme made from Tawazon's green, Google's type, symbols and shapes. */
+@property --ripple-size { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --ripple-ink { syntax: '<number>'; inherits: false; initial-value: 0; }
+html.android {
+  --body: 'Google Sans Flex Variable', 'Noto Sans Arabic Variable', Roboto, system-ui, sans-serif; --display: var(--body); --rounded: var(--body);
+  --emphasized: cubic-bezier(.2, 0, 0, 1); --spring: cubic-bezier(.38, 1.21, .22, 1); background: #eaefea;
+
+  & :is(.app-shell, .auth-shell, .import-shell) {
+    --primary: #1e6b4f; --on-primary: #fff; --primary-box: #a7f2cf; --on-primary-box: #005139;
+    --second-box: #cfe9da; --on-second-box: #354b41; --third-box: #c1e8fc; --on-third-box: #254b5b;
+    --bg: #eaefea; --surface: #f5fbf5; --surface-soft: #eaefea; --surface-strong: #dee4de; --high: #e4eae4;
+    --text: #171d1a; --muted: #404944; --outline: #707973; --line: #bfc9c2; --bad: #ba1a1a; --bad-box: #ffdad6; --on-bad-box: #93000a;
+    --calories: #e8590c; --protein: #c22f5f; --carbs: #e09a00; --fat: #6d8a2a; --water: #1b6fd0; --good: #146c43; --warn: #a63b00;
+    font: 400 16px/1.5 var(--body);
+  }
+  & .app-shell.dark {
+    --primary: #8cd5b4; --on-primary: #003827; --primary-box: #005139; --on-primary-box: #a7f2cf;
+    --second-box: #354b41; --on-second-box: #cfe9da; --third-box: #254b5b; --on-third-box: #c1e8fc;
+    --bg: #0f1512; --surface: #1b211e; --surface-soft: #252b28; --surface-strong: #303633; --high: #252b28;
+    --text: #dee4de; --muted: #bfc9c2; --outline: #8a938d; --line: #404944; --bad: #ffb4ab; --bad-box: #93000a; --on-bad-box: #ffdad6;
+    --calories: #ff9254; --protein: #ff7d9f; --carbs: #f7bd46; --fat: #abc563; --water: #6fb0ff; --good: #7fdba6; --warn: #ffb68e;
+  }
+  & :is(.app-shell, .auth-shell, .import-shell, .app-shell .ink, .app-shell.dark .ink) { --accent: var(--primary); --accent-dark: var(--primary); --accent-soft: var(--second-box); --on-accent: var(--on-primary); --track: var(--surface-strong); }
+  & .app-shell .ink, & .app-shell.dark .ink { --surface: inherit; --surface-soft: inherit; --surface-strong: inherit; --text: inherit; --muted: inherit; --line: inherit; --calories: inherit; --protein: inherit; --carbs: inherit; --fat: inherit; }
+  &:has(.app-shell.dark) { background: #0f1512; }
+  & .app-shell:not(.setup-shell)::before { display: none; }
+
+  /* Type scale */
+  & .app-shell :is(h1, h2, h3), & .auth-shell :is(h1, h2), & .tg-head strong { font-family: var(--body); font-weight: 500; }
+  & .app-shell :is(b, strong) { font-weight: 500; }
+  & .app-shell :is(h2, .tg-title, .section-heading h2, .section-heading h3, .settings-title h3) { font-size: 22px; line-height: 28px; font-weight: 500; }
+  & .eyebrow { color: var(--muted); font-size: 14px; font-weight: 500; }
+  & .tg-head strong { font-size: 45px; line-height: 52px; font-weight: 500; } & :is(.tg-head > span, .tg-head em) { font-size: 14px; }
+  & :is(.dial-middle strong, .glass-copy strong) { font-weight: 500; } & .fact-row dd { font-size: 28px; font-weight: 500; }
+
+  & :is(.tg-head strong, .dial-middle strong, .glass-copy strong, .fact-row dd) { font-variant-numeric: proportional-nums; }
+
+  /* Touch: a ripple from the finger, and buttons that square off when pressed */
+  /* Only while it runs: an idle zero-size gradient on every button made older Android web views skip parts of the page. */
+  & [data-ripple] { background-image: radial-gradient(circle at var(--ripple-x, 50%) var(--ripple-y, 50%), color-mix(in srgb, currentColor calc(var(--ripple-ink) * 100%), transparent) var(--ripple-size), transparent calc(var(--ripple-size) + 1px)); }
+  & .app-shell button:not(:disabled) { transition: background-color .2s var(--emphasized), color .2s, border-radius .35s var(--spring); } & .app-shell button:not(:disabled):active { transform: none; }
+  & .app-shell button.dial-plate:not(:disabled) { transition: transform .4s var(--spring); }
+  & .app-shell :focus-visible { outline: 3px solid var(--primary); }
+
+  /* Top app bar */
+  & .app-bar { position: fixed; z-index: 60; inset: 0 0 auto; height: calc(64px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 8px 0 16px; display: flex; align-items: center; gap: 8px; background: var(--bg); transition: background-color .25s; }
+  & [dir="rtl"] .app-bar { padding-inline: 16px 8px; } & .app-bar.scrolled { background: var(--surface-strong); }
+  & .app-bar-start { display: none; } & .app-bar-actions { margin-inline-start: auto; display: flex; align-items: center; }
+  & .app-bar-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 22px; line-height: 28px; opacity: 0; transition: opacity .2s; } & .app-bar.scrolled .app-bar-title { opacity: 1; }
+  & :is(.bar-btn, .bar-avatar) { position: relative; width: 48px; height: 48px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--muted); background-color: transparent; }
+  & .bar-btn svg { width: 24px; height: 24px; } & .bar-avatar { color: var(--on-primary-box); background: radial-gradient(circle, var(--primary-box) 16px, transparent 16.5px); font: 500 14px var(--body); }
+  & .bar-btn.notification > span { position: absolute; top: 12px; inset-inline-end: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--bad); }
+  & .main-area { padding-top: calc(64px + env(safe-area-inset-top)); }
+  & .big-title { width: min(100%, 1360px); margin-inline: auto; padding: 4px 16px 8px; } & .big-title h1 { margin: 0; font-size: 36px; line-height: 44px; font-weight: 500; overflow-wrap: anywhere; } & .big-title p { margin: 0; color: var(--muted); font-size: 16px; }
+  & .page-wrap { padding: 12px 16px 24px; }
+  & .popover-away { position: fixed; z-index: 58; inset: 0; border: 0; background: none; }
+  & .notification-popover { position: absolute; z-index: 61; top: calc(60px + env(safe-area-inset-top)); inset-inline: auto 12px; width: min(320px, calc(100vw - 24px)); padding: 8px 4px; border-radius: 16px; background: var(--high); box-shadow: 0 2px 6px 2px rgb(0 0 0 / .15), 0 1px 2px rgb(0 0 0 / .3); transform-origin: 90% 0; animation: md-pop .3s var(--emphasized); }
+  & .notification-popover b { display: block; padding: 8px 12px; color: var(--primary); font-size: 14px; } & .notification-popover button { width: 100%; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 12px; color: var(--text); background-color: transparent; font-size: 16px; line-height: 1.4; text-align: start; }
+
+  & :is(.feature-intro, .plan-intro, .profile-intro) > div:first-child, & .saved-pill, & :is(.feature-intro, .profile-intro):not(:has(button)) { display: none; }
+  & :is(.feature-intro, .plan-intro, .profile-intro) { margin-bottom: 16px; }
+
+  /* Containers: tone instead of shadow, large round corners */
+  & :is(.card-surface, .macro-card, .planner-meal, .week-day) { border-radius: 28px; background: var(--surface); }
+  & :is(.settings-grid, .home-meals, .home-grid, .home-bottom, .progress-grid, .profile-layout, .tracker-layout, .tracker-side, .scanner-layout, .profile-aside, .plan-layout, .x3d-library, .coach-program, .coach-stage) { gap: 12px; }
+  & :is(.home-meals, .home-grid, .home-bottom, .progress-grid) { margin-top: 12px; } & :is(.home-top, .settings-grid, .profile-layout, .tracker-stats, .scanner-layout) { margin-top: 0; } & .week-graph-card { margin-bottom: 12px; }
+  & :is(.settings-card, .profile-form, .task-panel, .quick-weight, .history-card, .scan-tools, .calculation-card, .bmi-card, .account-security-card, .plan-summary, .home-streak, .home-week, .home-dial, .progress-weight, .progress-week, .week-graph-card, .coach-list, .x3d-view, .x3d-list) { padding: 20px 16px; }
+
+  /* Buttons */
+  & :is(.primary-btn, .auth-submit, .install-action, .reminder-enable, .dial-open, .week-foot > button, .home-streak > button) { min-height: 56px; padding-inline: 24px; border-radius: 28px; color: var(--on-primary); background-color: var(--primary); font-size: 16px; font-weight: 500; }
+  & :is(.week-foot > button, .home-streak > button) { min-height: 48px; font-size: 14px; } & .home-streak > button { color: var(--on-second-box); background-color: var(--second-box); }
+  & .soft-btn, & .card-surface .soft-btn, & .settings-action { min-height: 48px; border: 0; border-radius: 24px; color: var(--on-second-box); background-color: var(--second-box); font-size: 14px; font-weight: 500; }
+  & .app-shell :is(.primary-btn, .soft-btn, .settings-action, .dial-open, .week-foot > button, .home-streak > button, .fab, .meal-video-link):active { border-radius: 12px; } & .primary-btn:hover { opacity: 1; }
+
+  /* Connected button groups: the chosen one rounds off and fills */
+  & :is(.tg-switch, .goal-segment, .theme-row, .auth-mode-tabs, .x3d-switch, .setup-languages, .x3d-tabs, .coach-mode) { padding: 0; gap: 2px; border: 0; border-radius: 24px; background: none; } & .theme-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; } & .setup-languages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  & :is(.tg-switch, .goal-segment, .theme-row, .auth-mode-tabs, .x3d-switch, .setup-languages, .x3d-tabs, .coach-mode) button { min-width: 0; min-height: 48px; padding: 4px 10px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-direction: row; border: 0; border-radius: 8px; color: var(--on-second-box); background-color: var(--second-box); box-shadow: none; font-size: 14px; font-weight: 500; line-height: 1.25; }
+  & :is(.tg-switch, .goal-segment, .theme-row, .auth-mode-tabs, .x3d-switch, .setup-languages, .x3d-tabs, .coach-mode) button:first-child { border-start-start-radius: 24px; border-end-start-radius: 24px; } & :is(.tg-switch, .goal-segment, .theme-row, .auth-mode-tabs, .x3d-switch, .setup-languages, .x3d-tabs, .coach-mode) button:last-child { border-start-end-radius: 24px; border-end-end-radius: 24px; }
+  & :is(.goal-segment, .theme-row, .auth-mode-tabs, .setup-languages) button.active, & :is(.tg-switch, .x3d-switch, .x3d-tabs, .coach-mode, .setup-languages) button[aria-pressed="true"], & :is(.x3d-tabs, .coach-mode) button:is(.active, [aria-selected="true"]) { border-radius: 24px; color: var(--on-primary); background-color: var(--primary); }
+  & .theme-row svg:last-child:not(:first-child) { display: none; }
+  & .x3d-form button.good-form[aria-pressed="true"] { color: #fff; background-color: #1b7340; } & .x3d-form button.bad-form[aria-pressed="true"] { color: #fff; background-color: #ba1a1a; }
+
+  /* Filled text fields */
+  & .field-grid { margin-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } & .field-grid label.full { grid-column: 1 / -1; } & .account-security-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+  & .field-grid label:not(:has(.goal-segment)), & .setting-input, & .account-security-grid label, & .account-member { min-width: 0; min-height: 60px; margin: 0; padding: 8px 14px 6px; display: block; border: 0; border-bottom: 1px solid var(--outline); border-radius: 12px 12px 0 0; background: var(--surface-strong); } & .setting-input + .setting-input { margin-top: 12px; }
+  & :is(.field-grid label:not(:has(.goal-segment)), .setting-input, .account-security-grid label):focus-within { border-bottom: 2px solid var(--primary); } & :is(.field-grid label, .setting-input, .account-security-grid label):focus-within > span { color: var(--primary); }
+  & .field-grid label > span, & .setting-input > span, & .account-security-grid label > span, & .account-member small { margin: 0; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 16px; } & .account-security-grid label > span svg { display: none; } & .account-member b { display: block; font-size: 16px; font-weight: 400; }
+  & .field-grid label:has(.goal-segment) > span { display: block; margin: 4px 4px 8px; font-size: 14px; }
+  & :is(.field-grid, .setting-input, .account-security-grid) :is(input, select), & .field-grid .unit-input { width: 100%; min-width: 0; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; color: var(--text); background: none; box-shadow: none; font-size: 16px; text-overflow: ellipsis; } & .unit-input small { padding: 0; padding-inline-start: 6px; font-size: 14px; }
+  & input[type="number"] { appearance: textfield; } & input::-webkit-inner-spin-button { display: none; }
+  & .form-divider { margin: 20px 0; border-color: var(--line); } & .form-heading-icon { flex: none; width: 40px; height: 40px; color: var(--on-third-box); background: var(--third-box); border-radius: 50%; } & .form-subhead b { font-size: 16px; } & .form-subhead small { font-size: 14px; } & .account-security-card { margin-top: 12px; }
+  & :is(.weight-form label > div, .quick-weight > label, .plan-tools input, .meal-time-grid input, .feedback-form select, .feedback-form textarea, .reminder-rule select, .auth-form :is(input, .password-input), .delete-confirm input) { border: 0; border-bottom: 1px solid var(--outline); border-radius: 12px 12px 0 0; background: var(--surface-strong); } & .auth-form .password-input input { border: 0; background: none; } & .weight-form label > div, & .quick-weight > label, & .plan-tools input { height: 56px; }
+  /* Search bars */
+  & :is(.search-form label, .x3d-search) { height: 56px; border: 0; border-radius: 28px; padding-inline: 16px; background: var(--surface-strong); } & .search-form button { min-height: 56px; }
+
+  /* Settings */
+  & .settings-title { gap: 16px; align-items: center; margin-bottom: 12px; } & .settings-title small { display: none; } & .settings-title h3 { margin: 0; } & .settings-title > span { width: 40px; height: 40px; flex: none; border-radius: 50%; color: var(--on-primary-box); background: var(--primary-box); } & .settings-title > span svg { width: 22px; height: 22px; } & .settings-card:nth-child(3n + 2) .settings-title > span { color: var(--on-third-box); background: var(--third-box); } & .settings-card:nth-child(3n) .settings-title > span { color: var(--on-second-box); background: var(--second-box); }
+  & .setting-help { font-size: 14px; line-height: 20px; color: var(--muted); } & .settings-action { width: auto; margin-top: 12px; padding-inline: 20px; } & .settings-action.reminder-enable { color: var(--on-primary); background-color: var(--primary); } & .settings-action.danger { color: var(--on-bad-box); background-color: var(--bad-box); }
+  & .choice-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin-top: 0; } & .choice-row button { min-height: 56px; padding: 0 16px; display: flex; flex-direction: row-reverse; align-items: center; justify-content: flex-end; gap: 16px; border: 0; border-radius: 4px; color: var(--text); background-color: var(--surface-soft); font-size: 16px; font-weight: 400; } & .choice-row button:first-child { border-radius: 16px 16px 4px 4px; } & .choice-row button:last-child { border-radius: 4px 4px 16px 16px; } & .choice-row button.active { border-radius: 16px; color: var(--on-second-box); background-color: var(--second-box); }
+  & .choice-row button::after { content: ''; width: 20px; height: 20px; flex: none; border: 2px solid var(--muted); border-radius: 50%; } & .choice-row button.active::after { border-color: var(--primary); background: radial-gradient(circle, var(--primary) 5px, transparent 5.5px); } & .choice-row button svg { display: none; }
+
+  /* Switches */
+  & :is(.reminder-toggle, .reminder-rule, .reminder-meals) { padding: 12px 16px; border: 0; border-radius: 4px; background: var(--surface-soft); } & .reminder-controls { gap: 2px; } & .reminder-toggle { border-radius: 16px 16px 4px 4px; } & .reminder-meals { border-radius: 4px 4px 16px 16px; }
+  & .reminder-toggle b, & .reminder-rule label, & .reminder-meal-toggle { font-size: 16px; font-weight: 400; } & .reminder-toggle small { font-size: 14px; } & .reminder-rule { flex-wrap: wrap; } & :is(.reminder-rule label, .reminder-meal-toggle) { flex: 1 1 100%; flex-direction: row-reverse; justify-content: space-between; } & :is(.reminder-rule select, .meal-time-grid input) { min-height: 48px; padding-inline: 12px; font-size: 16px; } & .reminder-controls > .setting-help { margin: 0; padding: 8px 16px; background: var(--surface-soft); border-radius: 4px; }
+  & :is(.reminder-toggle, .reminder-rule, .reminder-meal-toggle) input[type="checkbox"] { appearance: none; position: relative; width: 52px; height: 32px; flex: none; margin: 0; border: 2px solid var(--outline); border-radius: 16px; background: var(--surface-strong); transition: background-color .2s, border-color .2s; }
+  & :is(.reminder-toggle, .reminder-rule, .reminder-meal-toggle) input[type="checkbox"]::before { content: ''; position: absolute; top: 50%; inset-inline-start: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--outline); transform: translateY(-50%); transition: all .3s var(--spring); }
+  & :is(.reminder-toggle, .reminder-rule, .reminder-meal-toggle) input[type="checkbox"]:checked { border-color: var(--primary); background: var(--primary); } & :is(.reminder-toggle, .reminder-rule, .reminder-meal-toggle) input[type="checkbox"]:checked::before { inset-inline-start: 22px; width: 24px; height: 24px; background: var(--on-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300513a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.4 3.4L17 9'/%3E%3C/svg%3E") center / 20px; } & .dark input[type="checkbox"]:checked::before { filter: none; }
+
+  /* Plan */
+  & .day-strip { padding: 8px; } & .day-strip button { min-height: 68px; border-radius: 34px; } & .day-strip button.active { border-radius: 20px; color: var(--on-primary); background-color: var(--primary); } & .day-strip button i { background: var(--primary); } & .day-strip button.active i { background: var(--on-primary); } & .day-strip b { font-size: 20px; }
+  & .plan-balance { padding: 14px 16px; border-radius: 28px; color: var(--on-third-box); background: var(--third-box); } & .plan-balance :is(small, b, svg) { color: inherit; } & .meal-count, & .tracker-count { color: var(--on-second-box); background: var(--second-box); border-radius: 8px; font-size: 14px; font-weight: 500; }
+  & .option-grid { gap: 8px; } & .food-option { border: 0; border-radius: 20px; background: var(--surface-soft); } & .food-option.active { color: var(--on-second-box); background: var(--second-box); } & .option-check { color: var(--on-primary-box); background: var(--primary-box); } & .food-option.active .option-check { color: var(--on-primary); background: var(--primary); }
+  & .meal-video-link { min-height: 48px; padding-inline: 16px; border-radius: 24px; color: var(--on-second-box); background-color: var(--surface); } & .portion-control { border-radius: 24px; background: var(--surface); } & .portion-control button { min-width: 48px; min-height: 48px; background-color: transparent; }
+  & .fruit-grid button { border: 0; border-radius: 20px; background-color: var(--surface-soft); } & .fruit-grid button.active { color: var(--on-primary-box); background-color: var(--primary-box); } & .fruit-icon { color: var(--on-primary-box); background: var(--primary-box); border-radius: 50%; } & .meal-visual, & .food-thumb, & .week-meal-thumb { border-radius: 16px; }
+  & .plan-tool-row button { min-height: 48px; border-radius: 24px; color: var(--on-second-box); background-color: var(--second-box); } & .summary-note { border-radius: 16px; color: var(--on-third-box); background: var(--third-box); } & .week-meals > div { border: 0; border-radius: 4px; background: var(--surface-soft); } & .week-meals { gap: 2px; border-radius: 16px; overflow: clip; }
+  & .week-days button.on { color: var(--on-second-box); background-color: var(--second-box); border-radius: 24px; } & .week-days .on .week-date { color: inherit; } & .week-days .on .week-track { stroke: var(--surface); }
+  & :is(.planner-meal-head, .week-day-head) b { font-size: 16px; } & .planner-list, & .week-list { display: grid; gap: 4px; } & .planner-list > *, & .week-list > * { margin: 0; } & .plan-heading { margin-block: 12px 8px; } & :is(.planner-meal, .week-day):not(.open) { border-radius: 8px; } & :is(.planner-meal, .week-day).open { border-radius: 28px; } & .week-list > .week-day:last-child { border-end-start-radius: 28px; border-end-end-radius: 28px; } & .fruit-picker { border-radius: 28px !important; }
+
+  /* Tracker */
+  & .tracker-stats .stat-icon { color: var(--on-primary-box); background: var(--primary-box); border-radius: 50%; } & .tracker-stats .stat-icon.green { color: var(--on-third-box); background: var(--third-box); } & .tracker-stats .stat-icon.sand { color: var(--on-second-box); background: var(--second-box); }
+  & .task-grid-app { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; } & .task-button { min-height: 56px; padding: 0 16px; border-radius: 4px; background-color: var(--surface-soft); font-size: 16px; font-weight: 400; } & .task-button:first-child { border-start-start-radius: 16px; border-start-end-radius: 16px; } & .task-button:last-child { border-end-start-radius: 16px; border-end-end-radius: 16px; } & .task-button svg { width: 24px; height: 24px; color: var(--muted); } & .task-button.active { border-radius: 16px; color: var(--on-primary-box); background-color: var(--primary-box); } & .task-button.active svg { padding: 3px; border-radius: 50%; color: var(--on-primary); background: var(--primary); }
+  & .completion-track { height: 8px; border-radius: 4px; background: var(--second-box); } & .completion-track i { border-radius: 4px; background: var(--primary); }
+  & .beads-grid button { background: conic-gradient(var(--primary) calc(var(--p) * 1turn), var(--track) 0); } & .beads-grid .full i { color: var(--on-primary); background: var(--primary); } & .beads-grid .on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
+  & :is(.tg-line, .tg-ahead) { stroke: var(--primary); stroke-width: 4; } & :is(.tg-point, .tg-halo, .tg-dot) { fill: var(--primary); } & .glass-buttons button { border-radius: 16px; width: 56px; height: 56px; }
+
+  & .quick-weight > label { padding-inline: 14px; } & .feedback-rating button { min-width: 48px; min-height: 48px; border: 0; border-radius: 50%; color: var(--line); background-color: transparent; font-size: 28px; } & .feedback-rating button.active { color: var(--primary); background-color: transparent; } & .chart-data-table { border: 0; }
+  & .task-button.active span { color: inherit; } & .task-button.active { text-decoration: none; }
+  & [dir="rtl"] .setting-input input[readonly] { unicode-bidi: plaintext; text-align: right; }
+  & .camera-zone { border: 0; border-radius: 24px; color: var(--on-primary-box); background: var(--primary-box); } & .camera-zone :is(p, small, b, span:not(:first-child)) { color: inherit; } & .camera-zone > span { color: var(--on-primary); background: var(--primary); border-radius: 50%; } & .camera-zone .soft-btn { color: var(--on-second-box); background-color: var(--surface); }
+  & .workout-choice { padding: 24px 16px; margin-block: 0; } & .workout-choice h2 { font-size: 28px; line-height: 36px; } & .workout-choice > div { gap: 8px; } & .workout-choice > div > button { border: 0; border-radius: 24px; color: var(--on-second-box); background-color: var(--second-box); } & .workout-choice > div > button :is(b, small, span) { color: inherit; } & .workout-choice > div > button:first-child { color: var(--on-primary-box); background-color: var(--primary-box); }
+  & .workout-day-head > span { color: var(--on-third-box); background: var(--third-box); border-radius: 50%; } & .workout-day li { border-radius: 16px; } & .x3d-open { color: var(--on-second-box); background-color: var(--second-box); } & :is(.x3d-open, .x3d-moves button) { min-height: 48px; border-radius: 24px; } & .x3d-chips button { min-height: 48px; border-radius: 12px; } & .x3d-play { border-radius: 16px; width: 56px; height: 56px; } & .sport-picker button { border-radius: 20px; }
+  & .health-note { border-radius: 28px; color: var(--on-third-box); background: var(--third-box); } & .health-note :is(p, b, svg) { color: inherit; } & .calculation-grid > div { border-radius: 16px; background: var(--surface-soft); } & .calculation-grid .cal-main { color: var(--on-primary-box); background: var(--primary-box); } & .calculation-grid .cal-main * { color: inherit; }
+
+  /* Navigation bar */
+  & .bottom-nav { inset: auto 0 0; width: 100%; max-width: none; height: calc(64px + env(safe-area-inset-bottom)); margin: 0; padding: 0 4px env(safe-area-inset-bottom); border: 0; border-radius: 0; background: var(--high); box-shadow: none; }
+  & .bottom-nav button { min-width: 0; height: 64px; padding: 6px 0; gap: 4px; border-radius: 0; color: var(--muted); background: none; font-size: 12px; font-weight: 500; line-height: 16px; } & .bottom-nav button.active { color: var(--text); font-weight: 600; } & .bottom-nav button:active { opacity: 1; }
+  & .bottom-nav-icon, & .bottom-nav button.active .bottom-nav-icon { width: 56px; height: 32px; display: grid; place-items: center; border-radius: 16px; } & .bottom-nav button.active .bottom-nav-icon { color: var(--on-second-box); background: var(--second-box); animation: md-pill .35s var(--emphasized); } & .bottom-nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  & .fab { position: fixed; z-index: 55; inset-inline-end: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); min-height: 56px; padding: 0 20px 0 16px; display: flex; align-items: center; gap: 12px; border: 0; border-radius: 16px; color: var(--on-primary-box); background-color: var(--primary-box); box-shadow: 0 1px 3px rgb(0 0 0 / .3), 0 4px 8px 3px rgb(0 0 0 / .15); font-size: 16px; font-weight: 500; } & [dir="rtl"] .fab { padding: 0 16px 0 20px; }
+
+  /* Bottom sheets and dialogs */
+  & .mobile-nav-scrim { background: rgb(0 0 0 / .32); -webkit-backdrop-filter: none; backdrop-filter: none; } & .mobile-more-menu { inset: auto 0 0; z-index: 90; width: 100%; max-width: 640px; margin-inline: auto; padding: 36px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--surface); box-shadow: none; animation: md-sheet .4s var(--emphasized); } & .mobile-nav-scrim { z-index: 89; }
+  & .mobile-more-menu::before { content: ''; position: absolute; top: 16px; left: 50%; width: 32px; height: 4px; margin-left: -16px; border-radius: 2px; background: var(--muted); } & .mobile-more-menu header b { font-size: 22px; font-weight: 500; } & .mobile-more-menu header button { width: 48px; height: 48px; border: 0; border-radius: 50%; color: var(--muted); background-color: transparent; }
+  & .mobile-more-menu > div > button { min-height: 88px; border: 0; border-radius: 20px; color: var(--text); background-color: var(--surface-soft); } & .mobile-more-menu > div > button b { font-size: 14px; } & .mobile-more-menu > div > button.active { color: var(--on-second-box); background-color: var(--second-box); }
+  & :is(.video-dialog, .x3d-dialog) { border-radius: 28px; background: var(--surface); } & :is(.video-dialog, .x3d-dialog)::backdrop { background: rgb(0 0 0 / .32); } & .video-dialog-head button, & .x3d-dialog-body > header button { width: 48px; height: 48px; border: 0; border-radius: 50%; color: var(--muted); background-color: transparent; }
+
+  & .auth-shell, & .auth-panel, & .import-shell { color: var(--text); background: var(--surface); } & .auth-heading h2 { font-size: 36px; line-height: 44px; } & .auth-heading :is(p, small), & .auth-links { color: var(--muted); font-size: 14px; } & .auth-form input { min-height: 56px; font-size: 16px; } & .auth-icon { display: none; } & .auth-links button { min-height: 48px; color: var(--primary); font-size: 14px; font-weight: 500; }
+  & .setup-shell { place-items: start center; } & .setup-card { background: none; padding: 0; } & .setup-card h1 { font-size: 36px; line-height: 44px; } & .setup-card > .setup-target { border-radius: 16px; color: var(--on-primary-box); background: var(--primary-box); } & .setup-target * { color: inherit; }
+}
+@media (max-width: 980px) { html.android .app-shell[dir] .main-area { padding-bottom: calc(80px + env(safe-area-inset-bottom)); } html.android .app-shell[dir] .main-area:has(+ .fab) { padding-bottom: calc(148px + env(safe-area-inset-bottom)); } }
+@media (min-width: 981px) {
+  /* Navigation rail */
+  html.android .app-shell[dir="ltr"] .app-bar { left: 104px; } html.android .app-shell[dir="rtl"] .app-bar { right: 104px; } html.android .fab { bottom: 24px; } html.android .sidebar { background: var(--bg); }
+  html.android .nav-link svg { box-sizing: content-box; padding: 4px 16px; border-radius: 16px; } html.android .nav-link.active { background: none; } html.android .nav-link.active svg { color: var(--on-second-box); background: var(--second-box); }
+}
+@media (max-width: 700px) {
+  html.android :is(.video-dialog, .x3d-dialog)[open] { width: 100%; max-height: calc(100dvh - 56px - env(safe-area-inset-top)); margin: auto 0 0; border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  html.android :is(.video-dialog-body, .x3d-dialog-body)::before { content: ''; display: block; flex: none; width: 32px; height: 4px; margin: 4px auto 14px; border-radius: 2px; background: var(--muted); }
+  html.android .tracker-stats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; } html.android .tracker-stats .progress-stat { padding: 12px 16px; border-radius: 4px; } html.android .tracker-stats .progress-stat:first-child { border-radius: 28px 28px 4px 4px; } html.android .tracker-stats .progress-stat:last-child { border-radius: 4px 4px 28px 28px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) { html.android :is(.video-dialog, .x3d-dialog)[open] { animation: md-sheet .4s var(--emphasized); } html.android :is(.video-dialog, .x3d-dialog)[open]::backdrop { animation: md-dim .3s; } }
+@keyframes md-sheet { from { transform: translateY(100%); } } @keyframes md-dim { from { opacity: 0; } } @keyframes md-pop { from { opacity: 0; transform: scaleY(.6); } } @keyframes md-pill { from { width: 32px; opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { html.android * { animation-duration: .01ms !important; } }
+
+/* First-run pages: the recovery code and the plan upload */
+html.android :is(.recovery-card, .import-card) { width: min(560px, 100%); min-width: 0; padding: 0 20px; border: 0; border-radius: 0; background: none; box-shadow: none; } html.android .import-card:has(.plan-review) { width: min(1040px, 100%); }
+html.android .auth-shell:has(> .recovery-card) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: calc(24px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom)); } html.android .import-shell { padding-inline: 0; }
+html.android .auth-brand-mark { width: 60px; height: 60px; color: var(--on-primary-box); background: var(--primary-box); border-radius: 50%; } html.android .auth-shell .auth-brand-mark + .auth-kicker, html.android .import-shell .auth-kicker { color: var(--muted); }
+html.android :is(.recovery-card, .import-header) h1 { margin-block: 6px 10px; font-family: var(--display); font-size: 32px; font-weight: 500; line-height: 1.2; } html.android :is(.recovery-card, .import-header) > p:not(.auth-kicker), html.android .import-header div > p:not(.auth-kicker) { color: var(--muted); font-size: 16px; line-height: 1.45; }
+html.android .recovery-code { padding: 8px 8px 8px 20px; border: 0; background: var(--surface-soft); border-radius: 24px; } html.android .recovery-code code { min-width: 0; overflow-wrap: anywhere; color: var(--text); font-size: 18px; } html.android .recovery-code button { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; color: var(--accent); background: none; }
+html.android :is(.auth-security-note, .import-privacy) { margin-block: 12px 20px; padding: 14px 18px; border: 0; color: var(--muted); font-size: 14px; line-height: 1.45; background: var(--surface-soft); border-radius: 24px; } html.android :is(.auth-security-note, .import-privacy) svg { flex: none; } html.android .import-privacy b { color: var(--text); font-size: 15px; font-weight: 500; } html.android .import-privacy small { color: var(--muted); font-size: 14px; }
+html.android .pdf-dropzone { min-height: 190px; padding: 24px 18px; border: 0; color: var(--text); transform: none; background: var(--surface-soft); border-radius: 24px; } html.android .pdf-icon { color: var(--accent); background: var(--second-box); border-radius: 50%; } html.android .pdf-dropzone b { font-size: 17px; font-weight: 500; } html.android .pdf-dropzone p { color: var(--muted); font-size: 14px; }
+html.android .import-skip { min-height: 48px; padding-inline: 20px; text-decoration: none; color: var(--primary); font-size: 14px; font-weight: 500; } html.android .import-close { width: 44px; height: 44px; border: 0; border-radius: 50%; color: var(--text); background: none; }

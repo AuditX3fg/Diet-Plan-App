@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'tawazon-pwa-2026-12-28-2'
+const CACHE_VERSION = 'tawazon-pwa-2026-12-31-1'
 const APP_ROOT = new URL('./', self.registration.scope).href
 const APP_SHELL = [
   APP_ROOT,
@@ -33,8 +33,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone()
-          caches.open(CACHE_VERSION).then((cache) => cache.put(APP_ROOT, copy))
+          // Only the app itself is the offline copy, not other pages such as the privacy policy.
+          if (response.ok && url.pathname === new URL(APP_ROOT).pathname) {
+            const copy = response.clone()
+            caches.open(CACHE_VERSION).then((cache) => cache.put(APP_ROOT, copy))
+          }
           return response
         })
         .catch(() => caches.match(APP_ROOT)),

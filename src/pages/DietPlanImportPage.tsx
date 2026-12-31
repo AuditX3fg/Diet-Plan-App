@@ -3,6 +3,7 @@ import { useRef, useState, type DragEvent } from 'react'
 import { ArrowLeft, Check, ClipboardList, FileText, FileUp, LoaderCircle, PlayCircle, ShieldCheck, Sparkles, X } from '../icons'
 import { parseDietPlanPdf } from '../services/dietPlan'
 import type { ImportedDietPlan, UserAccount } from '../types'
+import { look } from '../native'
 
 interface DietPlanImportPageProps {
   account: UserAccount
@@ -70,12 +71,12 @@ export function DietPlanImportPage({ account, onComplete, onSkip, onCancel }: Di
               disabled={busy}
             >
               <span className="pdf-icon">{busy ? <LoaderCircle className="spin" size={30} /> : <FileUp size={30} />}</span>
-              <b>{busy ? 'Reading your plan…' : 'Drop your PDF here'}</b>
-              <p>{busy ? 'Extracting text, meals, and nutrition requirements.' : 'or click to choose a file · PDF only · maximum 10 MB'}</p>
+              <b>{busy ? 'Reading your plan…' : look === 'web' ? 'Drop your PDF here' : 'Choose your PDF'}</b>
+              <p>{busy ? 'Extracting text, meals, and nutrition requirements.' : look === 'web' ? 'or click to choose a file · PDF only · maximum 10 MB' : 'From your phone’s files, up to 10 MB'}</p>
             </button>
             <input ref={fileInput} type="file" accept="application/pdf,.pdf" onChange={(event) => void readFile(event.target.files?.[0])} hidden />
             {error && <p className="import-error" role="alert">{error}</p>}
-            <div className="import-privacy"><ShieldCheck size={18} /><span><b>Processed on this device</b><small>The PDF is read in your browser. Only its extracted plan data is saved to this account.</small></span></div>
+            <div className="import-privacy"><ShieldCheck size={18} /><span><b>Processed on this device</b><small>{look === 'web' ? 'The PDF is read in your browser.' : 'The PDF is read on your phone.'} Only its extracted plan data is saved to this account.</small></span></div>
             {onSkip && <button className="import-skip" onClick={onSkip}>Use the standard catalogue for now</button>}
           </>
         ) : (

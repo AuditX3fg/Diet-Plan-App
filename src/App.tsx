@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type SetStateAction } from 'react'
+import { isNativeApp } from './native'
 import { Layout } from './components/Layout'
 import { fruits } from './data'
 import { setActiveLanguage } from './i18n'
@@ -10,6 +11,7 @@ import { PlanPage } from './pages/PlanPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { ProgressPage } from './pages/ProgressPage'
 import { ScannerPage } from './pages/ScannerPage'
+import { SetupPage } from './pages/SetupPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { AdminPage } from './pages/AdminPage'
 import { TodayPage } from './pages/TodayPage'
@@ -18,8 +20,8 @@ import { WorkoutsPage } from './pages/WorkoutsPage'
 import { accountStorageKey, getCurrentAccount, saveDietPlan, signOut, subscribeToAuthChanges, updateAccount, updateAccountDetails } from './services/auth'
 import { flushAutosave, pauseAutosave, pendingAutosaveState, queueAutosave } from './services/autosave'
 import { buildMealGroups } from './services/dietPlan'
-import { loadCloudState, recordCloudActivity } from './services/cloud'
-import { defaultReminderSettings, getNotificationPermission, requestNotificationPermission, sendReminderNotification } from './services/reminders'
+import { isCloudConfigured, loadCloudState, recordCloudActivity } from './services/cloud'
+import { defaultReminderSettings, getNotificationPermission, readNotificationPermission, requestNotificationPermission, sendReminderNotification } from './services/reminders'
 import type { FoodProduct, FruitMap, HabitId, HabitMap, ImportedDietPlan, Language, PlanPreset, ReminderSettings, SelectionMap, SportPreference, ThemeMode, UserAccount, UserProfile, View, WeightEntry } from './types'
 import { buildWeek, createDefaultSelections, createRandomWeek, getDayTotals, normalizeSelectionMap } from './utils'
 
@@ -49,12 +51,6 @@ function emptyFruitMap(dayIds: string[]): FruitMap {
   return Object.fromEntries(dayIds.map((id) => [id, []]))
 }
 
-function dateDaysAgo(days: number) {
-  const date = new Date()
-  date.setDate(date.getDate() - days)
-  return date.toISOString().slice(0, 10)
-}
-
 export default function App() {
   const [account, setAccount] = useState<UserAccount | null>(() => getCurrentAccount())
 
@@ -67,18 +63,60 @@ export default function App() {
     }
   }, [account])
 
+  useEffect(() => {
+    // Nobody is signed in, so the last person's reminders must stop.
+    if (isNativeApp && !account) void import('./services/phoneReminders').then(({ setPhoneReminders }) => setPhoneReminders(null))
+  }, [account])
+
   if (!account) return <AuthPage onAuthenticated={setAccount} />
   if (!account.dietPlan && !account.planSkippedAt) {
     return <DietPlanImportPage account={account} onComplete={(plan) => setAccount(saveDietPlan(account.id, plan))} onSkip={() => setAccount(updateAccount(account.id, { planSkippedAt: new Date().toISOString() }))} />
   }
 
-  return <DietApp key={account.id} account={account} onAccountChange={setAccount} onLogout={() => { signOut(); setAccount(null) }} />
+  return <StartGate key={account.id} account={account} onAccountChange={setAccount} onLogout={() => { signOut(); setAccount(null) }} />
 }
 
 interface DietAppProps {
   account: UserAccount
   onAccountChange: (account: UserAccount) => void
   onLogout: () => void
+}
+
+/** A new account answers a few questions first. An existing one opens with its saved data, never with stand-ins. */
+function StartGate({ account, onAccountChange, onLogout }: DietAppProps) {
+  const profileKey = accountStorageKey(account.id, 'profile-v2')
+  const [step, setStep] = useState<'loading' | 'setup' | 'offline' | 'ready'>(() => window.localStorage.getItem(profileKey) || pendingAutosaveState(account.id)?.profile ? 'ready' : 'loading')
+  const arabic = navigator.language.toLowerCase().startsWith('ar')
+
+  useEffect(() => {
+    if (step !== 'loading') return
+    if (!isCloudConfigured()) { setStep('setup'); return }
+    let active = true
+    void loadCloudState().then((cloud) => { if (active) setStep(!cloud ? 'offline' : cloud.state?.profile ? 'ready' : 'setup') })
+    return () => { active = false }
+  }, [step])
+
+  if (step === 'ready') return <DietApp account={account} onAccountChange={onAccountChange} onLogout={onLogout} />
+  if (step === 'setup') {
+    return <SetupPage account={account} onComplete={(profile, language) => {
+      const save = (key: string, value: unknown) => window.localStorage.setItem(accountStorageKey(account.id, key), JSON.stringify(value))
+      save('profile-v2', profile)
+      save('weight-history', [{ date: new Date().toISOString().slice(0, 10), value: profile.weight }])
+      save('language-v1', language)
+      setStep('ready')
+    }} />
+  }
+  return (
+    <main className="app-shell setup-shell" dir={arabic ? 'rtl' : 'ltr'}>
+      {step === 'loading' ? <p role="status">{arabic ? 'عم نفتح حسابك…' : 'Opening your account…'}</p> : (
+        <div className="setup-card card-surface" role="alert">
+          <h1>{arabic ? 'ما قدرنا نفتح بياناتك' : 'We could not open your data'}</h1>
+          <p>{arabic ? 'تأكد من الإنترنت وجرّب مرة تانية. بياناتك محفوظة وما تغيّر فيها شي.' : 'Check your connection and try again. Your data is safe and nothing was changed.'}</p>
+          <div className="privacy-actions"><button className="soft-btn" onClick={onLogout}>{arabic ? 'تسجيل الخروج' : 'Sign out'}</button><button className="primary-btn" onClick={() => setStep('loading')}>{arabic ? 'جرّب مرة تانية' : 'Try again'}</button></div>
+        </div>
+      )}
+    </main>
+  )
 }
 
 function DietApp({ account, onAccountChange, onLogout }: DietAppProps) {
@@ -105,7 +143,7 @@ function DietApp({ account, onAccountChange, onLogout }: DietAppProps) {
   const [storedSelections, setStoredSelections] = useLocalStorage<unknown>(storageKey('selections-v2'), () => createDefaultSelections(days, mealGroups))
   const selections = useMemo(() => normalizeSelectionMap(storedSelections), [storedSelections])
   const [fruitMap, setFruitMap] = useLocalStorage<FruitMap>(storageKey('fruits-v2'), () => account.dietPlan ? emptyFruitMap(days.map((day) => day.id)) : defaultFruitMap(days.map((day) => day.id)))
-  const [waterMap, setWaterMap] = useLocalStorage<Record<string, number>>(storageKey('water'), { [days[0].id]: 5 })
+  const [waterMap, setWaterMap] = useLocalStorage<Record<string, number>>(storageKey('water'), {})
   const [habits, setHabits] = useLocalStorage<HabitMap>(storageKey('habits-v1'), {})
   const [presets, setPresets] = useLocalStorage<PlanPreset[]>(storageKey('presets-v1'), [])
   const [sportPreference, setSportPreference] = useLocalStorage<SportPreference>(storageKey('sport-v1'), 'gym')
@@ -113,14 +151,7 @@ function DietApp({ account, onAccountChange, onLogout }: DietAppProps) {
   const [shoppingList, setShoppingList] = useLocalStorage<FoodProduct[]>(storageKey('shopping-v1'), [])
   const [reminders, setReminders] = useLocalStorage<ReminderSettings>(storageKey('reminders-v1'), defaultReminderSettings)
   const [notificationPermission, setNotificationPermission] = useState(getNotificationPermission)
-  const [weightEntries, setWeightEntries] = useLocalStorage<WeightEntry[]>(storageKey('weight-history'), [
-    { date: dateDaysAgo(35), value: 85.1 },
-    { date: dateDaysAgo(28), value: 84.6 },
-    { date: dateDaysAgo(21), value: 84.0 },
-    { date: dateDaysAgo(14), value: 83.3 },
-    { date: dateDaysAgo(7), value: 82.9 },
-    { date: dateDaysAgo(0), value: 82.4 },
-  ])
+  const [weightEntries, setWeightEntries] = useLocalStorage<WeightEntry[]>(storageKey('weight-history'), [])
   const [cloudHydrated, setCloudHydrated] = useState(false)
 
   useEffect(() => { void recordCloudActivity('app_open', view).catch(() => undefined) }, [account.id])
@@ -192,13 +223,21 @@ function DietApp({ account, onAccountChange, onLogout }: DietAppProps) {
   }, [language])
 
   useEffect(() => {
-    const refreshPermission = () => setNotificationPermission(getNotificationPermission())
+    const refreshPermission = () => { void readNotificationPermission().then(setNotificationPermission).catch(() => undefined) }
+    refreshPermission()
     document.addEventListener('visibilitychange', refreshPermission)
     return () => document.removeEventListener('visibilitychange', refreshPermission)
   }, [])
 
+  const mealNames = mealGroups.map((group) => language === 'ar' ? group.title : group.titleEn).join('|')
   useEffect(() => {
-    if (!reminders.enabled || notificationPermission !== 'granted') return
+    if (!isNativeApp || notificationPermission !== 'granted') return
+    void import('./services/phoneReminders').then(({ setPhoneReminders }) => setPhoneReminders(reminders, mealNames.split('|'), language === 'ar'))
+  }, [language, mealNames, notificationPermission, reminders])
+
+  useEffect(() => {
+    // The website can only remind while it is open. The phone apps leave it to the phone, above.
+    if (isNativeApp || !reminders.enabled || notificationPermission !== 'granted') return
 
     const runtimeKey = storageKey('reminder-runtime-v1')
     const readRuntime = () => {
@@ -408,7 +447,7 @@ function DietApp({ account, onAccountChange, onLogout }: DietAppProps) {
       page = <ProfilePage account={account} profile={profile} onChange={(next) => { setProfile(next); if (next.name.trim().length >= 2 && next.name.trim() !== account.displayName) onAccountChange(updateAccount(account.id, { displayName: next.name.trim() })) }} onAccountUpdate={async (input) => { const next = await updateAccountDetails(account.id, input); onAccountChange(next); return next }} />
       break
     case 'settings':
-      page = <SettingsPage profile={profile} language={language} theme={theme} account={account} reminders={reminders} notificationPermission={notificationPermission} onProfileChange={(next) => { setProfile(next); if (next.name.trim().length >= 2 && next.name.trim() !== account.displayName) onAccountChange(updateAccount(account.id, { displayName: next.name.trim() })) }} onLanguageChange={setLanguage} onThemeChange={setTheme} onReminderChange={setReminders} onEnableNotifications={enableNotifications} onTestNotification={() => sendReminderNotification(language === 'ar' ? 'تذكير تجريبي' : 'Test reminder', language === 'ar' ? 'تعمل إشعارات توازن بشكل صحيح.' : 'Tawazon notifications are working correctly.', 'tawazon-test')} onOpenPlanImport={() => setImportingPlan(true)} onLogout={() => void logoutSafely()} />
+      page = <SettingsPage profile={profile} language={language} theme={theme} account={account} reminders={reminders} notificationPermission={notificationPermission} onProfileChange={(next) => { setProfile(next); if (next.name.trim().length >= 2 && next.name.trim() !== account.displayName) onAccountChange(updateAccount(account.id, { displayName: next.name.trim() })) }} onLanguageChange={setLanguage} onThemeChange={setTheme} onReminderChange={setReminders} onEnableNotifications={enableNotifications} onTestNotification={() => sendReminderNotification(language === 'ar' ? 'تذكير تجريبي' : 'Test reminder', language === 'ar' ? 'تعمل إشعارات توازن بشكل صحيح.' : 'Tawazon notifications are working correctly.', 'tawazon-test')} onOpenPlanImport={() => setImportingPlan(true)} onLogout={() => void logoutSafely()} onDeleted={() => window.location.reload()} />
       break
     case 'admin':
       page = account.isSuperAdmin ? <AdminPage /> : today

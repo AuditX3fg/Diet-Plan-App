@@ -109,3 +109,9 @@ export function pauseAutosave(accountId: string) {
     retryTimer = undefined
   }
 }
+
+/** Forgets anything still waiting to be saved, for an account that no longer exists. */
+export function discardAutosave(accountId: string) {
+  pauseAutosave(accountId)
+  try { window.localStorage.removeItem(pendingKey(accountId)) } catch { /* Nothing was stored. */ }
+}

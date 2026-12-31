@@ -477,6 +477,48 @@ async function updateProfile(userId: string, tokenHash: string, body: Record<str
   return { account: publicAccount(data as ProfileRow), usernameChanged, emailChanged, passwordChanged }
 }
 
+async function removeStoredVideos(userId: string) {
+  const storage = admin.storage.from(bucket)
+  // Read the folder itself, so files from uploads that never finished go too.
+  for (let round = 0; round < 50; round += 1) {
+    const { data: files, error } = await storage.list(userId, { limit: 100 })
+    if (error) throw error
+    if (!files.length) return
+    const { error: removeError } = await storage.remove(files.map((file) => `${userId}/${file.name}`))
+    if (removeError) throw removeError
+  }
+  throw new Error('Could not remove every stored video.')
+}
+
+async function deleteAccount(userId: string, body: Record<string, unknown>) {
+  const profile = await profileById(userId)
+  const password = String(body.password ?? '')
+  if (!password) throw new HttpError(400, 'Enter your password to delete your account.')
+  const authClient = createAuthClient()
+  const { data, error } = await authClient.auth.signInWithPassword({ email: profile.email, password })
+  await authClient.auth.signOut().catch(() => undefined)
+  if (error || data.user?.id !== userId) throw new HttpError(403, 'Password is incorrect.')
+  if (profile.role === 'super_admin') {
+    const { count, error: countError } = await admin.from('tawazon_profiles').select('id', { count: 'exact', head: true }).eq('role', 'super_admin')
+    if (countError) throw countError
+    if ((count ?? 0) <= 1) throw new HttpError(409, 'This is the only administrator account. Make someone else an administrator first.')
+  }
+
+  // Files first: if this fails the account is still there and the person can try again.
+  await removeStoredVideos(userId)
+  const { error: followersError } = await admin.from('tawazon_profiles').update({ workout_mode: 'default', workout_source_user_id: null, updated_at: new Date().toISOString() }).eq('workout_source_user_id', userId)
+  if (followersError) throw followersError
+  // Activity is only unlinked when a profile goes, so it is deleted here. Everything else goes with the user.
+  const { error: activityError } = await admin.from('tawazon_activity_events').delete().eq('user_id', userId)
+  if (activityError) throw activityError
+  const { error: deleteError } = await admin.auth.admin.deleteUser(userId)
+  if (deleteError) throw deleteError
+  // Last, because deleting the user writes one more line there. The account is already gone, so a failure is only logged.
+  const { error: historyError } = await admin.rpc('forget_tawazon_sign_ins', { p_user_id: userId })
+  if (historyError) console.error('Sign-in history was not cleared after a deletion:', historyError)
+  return { deleted: true }
+}
+
 async function deliverFeedbackEmail(feedback: FeedbackRow, profile: ProfileRow) {
   const { data: recipients, error: recipientError } = await admin.from('tawazon_profiles').select('email').eq('role', 'super_admin')
   if (recipientError) throw recipientError
@@ -719,6 +761,7 @@ Deno.serve(async (request) => {
     if (request.method === 'GET' && path === '/v1/state') return json(200, await loadState(session.userId))
     if (request.method === 'PATCH' && path === '/v1/state') return json(200, await mergeState(session.userId, await readJson(request)))
     if (request.method === 'PATCH' && path === '/v1/account') return json(200, await updateProfile(session.userId, session.tokenHash, await readJson(request)))
+    if (request.method === 'DELETE' && path === '/v1/account') return json(200, await deleteAccount(session.userId, await readJson(request)))
     if (request.method === 'POST' && path === '/v1/activity') return json(201, await submitClientActivity(session.userId, await readJson(request)))
     if (request.method === 'POST' && path === '/v1/feedback') return json(201, await submitFeedback(session.userId, await readJson(request)))
     if (request.method === 'GET' && path === '/v1/admin/overview') return json(200, await adminOverview(session.userId))

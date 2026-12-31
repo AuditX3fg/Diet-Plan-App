@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { ArrowLeft, Check, Copy, Eye, EyeOff, KeyRound, Leaf, LockKeyhole, LogIn, Mail, ShieldCheck, UserPlus } from '../icons'
 import { createAccount, resetPassword, signIn } from '../services/auth'
 import type { UserAccount } from '../types'
+import { PrivacyLink } from '../components/PrivacyLink'
 
 type AuthMode = 'signin' | 'signup' | 'reset'
 
@@ -108,6 +109,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
           {mode === 'reset' && <label><span>Recovery code</span><input value={recoveryCode} onChange={(event) => setRecoveryCode(event.target.value)} autoCapitalize="characters" autoComplete="off" placeholder="XXXX-XXXX-XXXX" required /></label>}
           <label><span>{mode === 'reset' ? 'New password' : 'Password'}</span><div className="password-input"><input type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} placeholder="At least 8 characters" required /><button type="button" onClick={() => setShowPassword((current) => !current)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div></label>
           {(mode === 'signup' || mode === 'reset') && <label><span>Confirm password</span><input type={showPassword ? 'text' : 'password'} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" placeholder="Repeat your password" required /></label>}
+          {mode === 'signup' && <p className="auth-privacy">Creating an account saves your name, email and the health details you enter. <PrivacyLink language={'en'}>Privacy policy</PrivacyLink></p>}
           {error && <p className="auth-error" role="alert">{error}</p>}
           <button className="auth-submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Reset password'} <ArrowLeft size={17} /></button>
         </form>

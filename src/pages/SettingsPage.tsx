@@ -1,3 +1,5 @@
+import { PrivacyCard } from '../components/DeleteAccount'
+import { isNativeApp } from '../native'
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { Bell, Camera, Check, Download, FileText, KeyRound, Languages, LogOut, MessageSquareText, MonitorCog, Moon, Send, Settings2, Share2, Smartphone, Sun, UserRound } from '../icons'
 import type { Language, ReminderSettings, ThemeMode, UserAccount, UserProfile } from '../types'
@@ -23,6 +25,7 @@ interface SettingsPageProps {
   onTestNotification: () => void | Promise<unknown>
   onOpenPlanImport: () => void
   onLogout: () => void
+  onDeleted: () => void
 }
 
 type StandaloneNavigator = Navigator & { standalone?: boolean }
@@ -39,7 +42,7 @@ const themes: { id: ThemeMode; label: string; labelEn: string; icon: typeof Sun 
   { id: 'system', label: 'تلقائي', labelEn: 'System', icon: MonitorCog },
 ]
 
-export function SettingsPage({ profile, language, theme, account, reminders, notificationPermission, onProfileChange, onLanguageChange, onThemeChange, onReminderChange, onEnableNotifications, onTestNotification, onOpenPlanImport, onLogout }: SettingsPageProps) {
+export function SettingsPage({ profile, language, theme, account, reminders, notificationPermission, onProfileChange, onLanguageChange, onThemeChange, onReminderChange, onEnableNotifications, onTestNotification, onOpenPlanImport, onLogout, onDeleted }: SettingsPageProps) {
   const [installPrompt, setInstallPrompt] = useState(getInstallPrompt)
   const [isInstalled, setIsInstalled] = useState(false)
   const [feedbackRating, setFeedbackRating] = useState(5)
@@ -104,7 +107,7 @@ export function SettingsPage({ profile, language, theme, account, reminders, not
         <div className="settings-card card-surface"><div className="settings-title"><span><FileText size={19} /></span><div><small>{tr('الخطة الغذائية', 'Diet plan')}</small><h3>{account.dietPlan ? tr('ملف PDF متصل', 'PDF plan connected') : tr('لم يتم رفع ملف', 'No PDF uploaded')}</h3></div></div>{account.dietPlan ? <div className="connected-plan"><b>{account.dietPlan.fileName}</b><small>{toLocaleDate(account.dietPlan.uploadedAt, language)} · {account.dietPlan.dailyCalories} kcal</small></div> : <p className="setting-help">{tr('ارفع خطة اختصاصي التغذية لتخصيص الوجبات والأهداف.', 'Upload your dietitian’s plan to personalize meals and daily targets.')}</p>}<button className="settings-action" onClick={onOpenPlanImport}><FileText size={15} /> {account.dietPlan ? tr('استبدال ملف PDF', 'Replace PDF plan') : tr('رفع ملف PDF', 'Upload PDF plan')}</button></div>
         <div className="settings-card card-surface"><div className="settings-title"><span><Languages size={19} /></span><div><small>{tr('اللغة', 'Language')}</small><h3>{tr('لغة الواجهة', 'Interface language')}</h3></div></div><div className="choice-row">{languages.map((item) => <button key={item.id} className={language === item.id ? 'active' : ''} onClick={() => onLanguageChange(item.id)}>{item.native}{language === item.id && <Check size={14} />}</button>)}</div><p className="setting-help">{tr('تترجم الواجهة والوجبات تلقائياً عند تغيير اللغة.', 'The interface and meal catalogue update together when you change language.')}</p></div>
         <div className="settings-card card-surface"><div className="settings-title"><span><Sun size={19} /></span><div><small>{tr('المظهر', 'Appearance')}</small><h3>{tr('اختر السمة', 'Choose a theme')}</h3></div></div><div className="theme-row">{themes.map(({ id, label, labelEn, icon: Icon }) => <button key={id} className={theme === id ? 'active' : ''} onClick={() => onThemeChange(id)}><Icon size={18} /><span>{tr(label, labelEn)}</span>{theme === id && <Check size={14} />}</button>)}</div></div>
-        <div className="settings-card card-surface install-app-card">
+        {isNativeApp ? null : <div className="settings-card card-surface install-app-card">
           <div className="settings-title"><span><Smartphone size={19} /></span><div><small>{tr('التطبيق', 'App')}</small><h3>{isInstalled ? tr('مثبّت على جهازك', 'Installed on this device') : tr('ثبّت توازن', 'Install Tawazon')}</h3></div></div>
           {isInstalled ? (
             <p className="setting-help install-success"><Check size={15} /> {tr('يعمل توازن الآن كتطبيق مستقل.', 'Tawazon now runs as a standalone app.')}</p>
@@ -115,7 +118,7 @@ export function SettingsPage({ profile, language, theme, account, reminders, not
           ) : (
             <div className="install-guidance"><Download size={17} /><p>{tr('افتح قائمة المتصفح واختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.', 'Open the browser menu and choose Install app or Add to Home Screen.')}</p></div>
           )}
-        </div>
+        </div>}
         <div className="settings-card card-surface reminder-card">
           <div className="settings-title"><span><Bell size={19} /></span><div><small>{tr('التذكيرات', 'Reminders')}</small><h3>{tr('الماء ومواعيد الوجبات', 'Water and meal times')}</h3></div></div>
           {notificationPermission === 'unsupported' ? (
@@ -129,6 +132,7 @@ export function SettingsPage({ profile, language, theme, account, reminders, not
                 <label><input type="checkbox" checked={reminders.waterEnabled} onChange={(event) => updateReminder('waterEnabled', event.target.checked)} /><span>{tr('تذكير الماء', 'Water reminder')}</span></label>
                 <select aria-label={tr('فاصل تذكير الماء', 'Water reminder interval')} value={reminders.waterIntervalMinutes} onChange={(event) => updateReminder('waterIntervalMinutes', Number(event.target.value))}><option value={30}>{tr('كل ٣٠ دقيقة', 'Every 30 minutes')}</option><option value={60}>{tr('كل ساعة', 'Every hour')}</option><option value={90}>{tr('كل ٩٠ دقيقة', 'Every 90 minutes')}</option><option value={120}>{tr('كل ساعتين', 'Every 2 hours')}</option><option value={180}>{tr('كل ٣ ساعات', 'Every 3 hours')}</option></select>
               </div>
+              {isNativeApp ? <p className="setting-help">{tr('تذكيرات الماء بتوصلك بين ٨ الصبح و١٠ بالليل، حتى والتطبيق مسكّر.', 'Water reminders arrive between 8 am and 10 pm, even with the app closed.')}</p> : null}
               <div className="reminder-meals">
                 <label className="reminder-meal-toggle"><input type="checkbox" checked={reminders.mealEnabled} onChange={(event) => updateReminder('mealEnabled', event.target.checked)} /><span>{tr('تذكيرات الوجبات', 'Meal reminders')}</span></label>
                 <div className="meal-time-grid">{reminders.mealTimes.map((time, index) => <label key={index}><span>{tr(['الفطور', 'وجبة خفيفة', 'الغداء', 'العشاء'][index], ['Breakfast', 'Snack', 'Lunch', 'Dinner'][index])}</span><input type="time" value={time} onChange={(event) => updateMealTime(index, event.target.value)} /></label>)}</div>
@@ -149,6 +153,7 @@ export function SettingsPage({ profile, language, theme, account, reminders, not
           </div>
         </div>
         <div className="settings-card card-surface"><div className="settings-title"><span><KeyRound size={19} /></span><div><small>{tr('الأمان', 'Security')}</small><h3>{tr('كلمة المرور والاسترداد', 'Password and recovery')}</h3></div></div><p className="setting-help">{tr('استخدم رمز الاسترداد المحفوظ لإعادة تعيين كلمة المرور من شاشة تسجيل الدخول.', 'Use your saved recovery code to reset the password from the sign-in screen.')}</p><button className="settings-action danger" onClick={onLogout}><LogOut size={15} /> {tr('تسجيل الخروج', 'Sign out')}</button></div>
+        <PrivacyCard account={account} onDeleted={onDeleted} />
         <div className="settings-card card-surface photo-credits"><div className="settings-title"><span><Camera size={19} /></span><div><small>{tr('الصور', 'Photos', 'Photos')}</small><h3>{tr('مصوّرو الفواكه', 'Fruit photographers', 'Photographes des fruits')}</h3></div></div><p className="setting-help">{tr('صور حقيقية من ويكيميديا كومنز، مقصوصة بشكل مربّع.', 'Real photographs from Wikimedia Commons, cropped to a square.', 'Vraies photos de Wikimedia Commons, recadrées au carré.')}</p><details><summary>{tr('الأسماء والرخص', 'Names and licences', 'Noms et licences')}</summary><ul>{fruitCredits.map((credit) => { const fruit = fruits.find((item) => item.id === credit.id); return <li key={credit.id}><a href={credit.page} target="_blank" rel="noreferrer">{fruit ? tr(fruit.name, fruit.nameEn, fruit.nameFr) : credit.id}</a><bdi>{credit.author}</bdi><bdi>{credit.licence}</bdi></li> })}</ul></details></div>
       </section>
     </div>

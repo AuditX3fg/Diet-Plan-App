@@ -1,0 +1,4 @@
+CFBundleDisplayName = "Tawazon";
+NSCameraUsageDescription = "Tawazon uses the camera to read food barcodes and to film training videos you choose to upload.";
+NSMicrophoneUsageDescription = "Tawazon records sound only when you film a training video to upload.";
+NSPhotoLibraryUsageDescription = "Tawazon opens the photos and videos you choose, to read a barcode or upload a training video.";

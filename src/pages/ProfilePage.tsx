@@ -12,7 +12,7 @@ interface ProfilePageProps {
   onAccountUpdate: (input: AccountUpdateInput) => Promise<UserAccount>
 }
 
-const activityOptions = [
+export const activityOptions = [
   { id: 'sedentary', label: 'قليل (مكتبي)', labelEn: 'Low (desk-based)' },
   { id: 'light', label: 'خفيف (١–٣ أيام)', labelEn: 'Light (1–3 days)' },
   { id: 'moderate', label: 'متوسط (٣–٥ أيام)', labelEn: 'Moderate (3–5 days)' },
@@ -20,7 +20,7 @@ const activityOptions = [
   { id: 'very-active', label: 'نشط جداً', labelEn: 'Very active' },
 ] as const
 
-const issueLabels: Record<HealthProfileIssue, [string, string]> = {
+export const issueLabels: Record<HealthProfileIssue, [string, string]> = {
   age: ['العمر يجب أن يكون بين ٢٠ و١٠٠ سنة لاستخدام حاسبة البالغين.', 'Age must be 20–100 for the adult calculator.'],
   height: ['أدخل طولاً بين ١٢٠ و٢٣٠ سم.', 'Enter a height between 120 and 230 cm.'],
   weight: ['أدخل وزناً بين ٣٠ و٣٠٠ كغ.', 'Enter a weight between 30 and 300 kg.'],

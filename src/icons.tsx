@@ -16,9 +16,16 @@ import {
 
 export interface IconProps { size?: number; className?: string; solid?: boolean; strokeWidth?: number }
 
+/** Google's own symbols, on Android only. */
+let material: Record<string, [line: string, fill: string]> | null = null
+export function drawWithMaterialSymbols(symbols: typeof material) { material = symbols }
+
 /** Small icons get the heavier drawing so they hold up beside text; `solid` marks the current place. */
 function icon(Glyph: ComponentType<PhosphorProps>, forward = false) {
+  const name = (Glyph.displayName ?? '').replace(/Icon$/, '')
   return function Icon({ size = 20, className = '', solid }: IconProps) {
+    const symbol = material?.[name]
+    if (symbol) return <svg viewBox="0 -960 960 960" width={size} height={size} fill="currentColor" className={forward ? `icon-forward ${className}` : className} aria-hidden><path d={solid && symbol[1] ? symbol[1] : symbol[0]} /></svg>
     return <Glyph size={size} weight={solid ? 'fill' : size <= 17 ? 'bold' : 'regular'} className={forward ? `icon-forward ${className}` : className} aria-hidden />
   }
 }

@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { AccountUpdateInput, UserAccount } from '../types'
+import { appPlatform } from '../native'
 
 const defaultSupabaseUrl = 'https://tawazon.2-24-42-211.sslip.io'
 // Public (anon) key: safe in the app, it can only be used with signed upload links.
@@ -110,11 +111,11 @@ export function isCloudConfigured() { return Boolean(baseUrl) }
 export function hasCloudSession() { return Boolean(token()) }
 
 export async function cloudRegister(input: { displayName: string; username: string; email: string; password: string; recoveryCode: string }) {
-  return rememberSession(await request<CloudResponse>('/v1/auth/register', { method: 'POST', body: JSON.stringify(input) }))
+  return rememberSession(await request<CloudResponse>('/v1/auth/register', { method: 'POST', body: JSON.stringify({ ...input, platform: appPlatform }) }))
 }
 
 export async function cloudLogin(identifier: string, password: string) {
-  return rememberSession(await request<CloudResponse>('/v1/auth/login', { method: 'POST', body: JSON.stringify({ identifier, password }) }))
+  return rememberSession(await request<CloudResponse>('/v1/auth/login', { method: 'POST', body: JSON.stringify({ identifier, password, platform: appPlatform }) }))
 }
 
 export async function cloudOfflineReset(identifier: string, recoveryCode: string, password: string) {
@@ -145,14 +146,18 @@ export async function updateCloudAccount(input: Partial<AccountUpdateInput>) {
   return request<{ account: UserAccount; passwordChanged?: boolean }>('/v1/account', { method: 'PATCH', body: JSON.stringify(input) })
 }
 
+export async function deleteCloudAccount(password: string) {
+  return request<{ deleted: boolean }>('/v1/account', { method: 'DELETE', body: JSON.stringify({ password }) })
+}
+
 export async function recordCloudActivity(eventType: 'app_open' | 'page_view', page?: string) {
   if (!baseUrl || !token()) return false
-  await request('/v1/activity', { method: 'POST', body: JSON.stringify({ eventType, page, platform: 'web' }) })
+  await request('/v1/activity', { method: 'POST', body: JSON.stringify({ eventType, page, platform: appPlatform }) })
   return true
 }
 
 export async function submitCloudFeedback(input: { rating: number; category: string; message: string; page?: string }) {
-  return request<{ submitted: boolean; emailSent: boolean }>('/v1/feedback', { method: 'POST', body: JSON.stringify({ ...input, platform: 'web' }) })
+  return request<{ submitted: boolean; emailSent: boolean }>('/v1/feedback', { method: 'POST', body: JSON.stringify({ ...input, platform: appPlatform }) })
 }
 
 export async function loadCloudAdminOverview() {
@@ -208,6 +213,8 @@ export async function createCloudTrainingVideoUrl(videoId: string, signal?: Abor
   const payload = await request<{ url: string; expiresAt: string }>(`/v1/training/videos/${encodeURIComponent(videoId)}/playback`, { signal })
   return payload.url
 }
+
+export function forgetCloudSession() { window.localStorage.removeItem(tokenKey) }
 
 export async function cloudLogout() {
   if (baseUrl && token()) await request('/v1/auth/logout', { method: 'POST', body: '{}' }).catch(() => undefined)

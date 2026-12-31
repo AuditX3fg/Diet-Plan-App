@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isNativeApp } from '../native'
 import { Apple, Check, fruitPhoto, Dice5, Leaf, Printer, RotateCcw, Save, Sparkles, Trash2 } from '../icons'
 import { fruits } from '../data'
 import { fruitAmount, fruitName, localeCode, tr } from '../i18n'
@@ -60,7 +61,7 @@ export function PlanPage({
   const [savedMessage, setSavedMessage] = useState('')
   const selectedDay = days.find((day) => day.id === selectedDayId) ?? days[0]
   const selectedFruits = fruitMap[selectedDayId] ?? []
-  const percent = Math.min(100, Math.round((totals.calories / profile.targetCalories) * 100))
+  const percent = Math.round((totals.calories / profile.targetCalories) * 100)
 
   return (
     <div className="plan-page">
@@ -123,7 +124,7 @@ export function PlanPage({
             <label><span>{tr('اسم الخطة المحفوظة', 'Saved plan name')}</span><input value={presetName} onChange={(event) => setPresetName(event.target.value)} placeholder={tr('مثلاً: أسبوع العمل', 'e.g. Work week')} /></label>
             <button className="primary-btn" onClick={() => { onSavePreset(presetName.trim() || tr(`خطة ${selectedDay.dayName}`, `${selectedDay.dayNameEn} plan`)); setSavedMessage(tr('تم حفظ الخطة', 'Plan saved')); setPresetName('') }}><Save size={16} /> {tr('حفظ نسخة', 'Save copy')}</button>
             {savedMessage && <p className="saved-message"><Check size={13} /> {savedMessage}</p>}
-            <div className="plan-tool-row"><button onClick={() => window.print()}><Printer size={15} /> {tr('طباعة', 'Print')}</button><button onClick={onResetDay}><RotateCcw size={15} /> {tr('إعادة اليوم', 'Reset day')}</button></div>
+            <div className="plan-tool-row">{isNativeApp ? null : <button onClick={() => window.print()}><Printer size={15} /> {tr('طباعة', 'Print')}</button>}<button onClick={onResetDay}><RotateCcw size={15} /> {tr('إعادة اليوم', 'Reset day')}</button></div>
           </div>
           {presets.length > 0 && <div className="preset-list"><p className="eyebrow">{tr('الخطط المحفوظة', 'Saved plans')}</p>{presets.slice(0, 4).map((preset) => <div key={preset.id}><button onClick={() => onLoadPreset(preset)}><b>{preset.name}</b><small>{new Intl.DateTimeFormat(localeCode(), { day: 'numeric', month: 'short' }).format(new Date(preset.createdAt))}</small></button><button onClick={() => onDeletePreset(preset.id)} aria-label={tr(`حذف ${preset.name}`, `Delete ${preset.name}`)}><Trash2 size={14} /></button></div>)}</div>}
         </aside>
