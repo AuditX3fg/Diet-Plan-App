@@ -4,6 +4,7 @@ import { setActiveLanguage, tr } from '../i18n'
 import type { Language, UserAccount, UserProfile } from '../types'
 import { calculateHealthMetrics, toArabicNumber } from '../utils'
 import { activityOptions, issueLabels } from './ProfilePage'
+import { NumberSources } from '../components/NumberSources'
 import { PrivacyLink } from '../components/PrivacyLink'
 import { matchSystemBars } from '../native'
 
@@ -71,6 +72,7 @@ export function SetupPage({ account, onComplete }: SetupPageProps) {
         {ready ? <p className="setup-target" role="status">{plan ? tr('هدفك اليومي من خطتك', 'Daily target from your plan') : tr('هدفك اليومي', 'Your daily target')} <b>{toArabicNumber(targets.targetCalories)} <small>{tr('سعرة', 'kcal')}</small></b></p> : null}
         <button className="primary-btn" type="submit">{tr('يلا نبلّش', 'Start')} <ArrowLeft size={17} className="icon-forward" /></button>
         <p className="setup-note">{tr('هالأرقام تقديرية وما بتغني عن الطبيب أو اختصاصي التغذية.', 'These numbers are estimates and do not replace advice from a doctor or dietitian.')} <PrivacyLink language={language}>{tr('كيف منحمي بياناتك', 'How we protect your data')}</PrivacyLink></p>
+        <NumberSources />
       </form>
     </main>
   )

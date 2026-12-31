@@ -71,9 +71,9 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
           <span className="auth-brand-mark"><ShieldCheck size={27} /></span>
           <p className="auth-kicker">Account created</p>
           <h1>Save your recovery code</h1>
-          <p>{welcomeEmailSent ? `A professional welcome email with your username and offline recovery code was sent to ${createdAccount.email}.` : 'Email delivery is not configured or was unavailable. Store this code somewhere private before continuing.'}</p>
+          <p>{welcomeEmailSent ? `We sent your username and this code to ${createdAccount.email}.` : 'If you forget your password, this code is the only way back in. Save it somewhere private before you continue.'}</p>
           <div className="recovery-code"><code>{generatedCode}</code><button onClick={copyRecoveryCode} aria-label="Copy recovery code">{copied ? <Check size={18} /> : <Copy size={18} />}</button></div>
-          <div className="auth-security-note"><LockKeyhole size={17} /><span>Your password is stored only as a one-way hash and is never included in email. Keep the offline recovery code private.</span></div>
+          <div className="auth-security-note"><LockKeyhole size={17} /><span>Nobody can see your password, not even us. Don’t share this code with anyone.</span></div>
           <button className="auth-submit" onClick={() => onAuthenticated(createdAccount)}>I saved the code <ArrowLeft size={17} /></button>
         </section>
       </main>
@@ -116,6 +116,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
 
         <div className="auth-links">
           {mode === 'signin' ? <button onClick={() => changeMode('reset')}><KeyRound size={14} /> Forgot password?</button> : mode === 'reset' ? <button onClick={() => changeMode('signin')}><ArrowLeft size={14} /> Back to sign in</button> : <span>Already registered? <button onClick={() => changeMode('signin')}>Sign in</button></span>}
+          <PrivacyLink page="help" language={'en'}>Help</PrivacyLink>
         </div>
       </section>
     </main>

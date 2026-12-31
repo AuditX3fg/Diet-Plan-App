@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { AtSign, Calculator, Check, CircleUserRound, HeartPulse, Info, KeyRound, Mail, ShieldCheck, Sparkles, Target } from '../icons'
 import { BmiGraph } from '../components/graphs'
+import { NumberSources } from '../components/NumberSources'
 import type { AccountUpdateInput, UserAccount, UserProfile } from '../types'
 import { tr } from '../i18n'
 import { calculateHealthMetrics, toArabicNumber, type HealthProfileIssue } from '../utils'
@@ -136,6 +137,7 @@ export function ProfilePage({ profile, account, onChange, onAccountUpdate }: Pro
           </div>
 
           <div className="health-note"><HeartPulse size={20} /><p><b>{tr('صحتك أولاً', 'Your health comes first')}</b>{tr('هذه الحسابات إرشادية ولا تغني عن استشارة الطبيب أو مختص التغذية.', 'These calculations are estimates and do not replace advice from a doctor or dietitian.')}</p><Info size={16} /></div>
+          <div className="card-surface sources-card"><NumberSources /></div>
         </aside>
       </section>
 

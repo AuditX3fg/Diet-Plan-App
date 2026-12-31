@@ -18,6 +18,7 @@ export function PrivacyCard({ account, onDeleted }: { account: UserAccount; onDe
       <p className="setting-help">{tr('شو منحفظ، ليش، وكيف بتمحيه.', 'What we keep, why, and how to erase it.')}</p>
       <div className="privacy-actions">
         <PrivacyLink className="settings-action" language={getActiveLanguage()}>{tr('سياسة الخصوصية', 'Privacy policy')}</PrivacyLink>
+        <PrivacyLink page="help" className="settings-action" language={getActiveLanguage()}>{tr('المساعدة', 'Help')}</PrivacyLink>
         <button className="settings-action danger" onClick={() => setOpen(true)}><Trash2 size={15} /> {tr('حذف الحساب', 'Delete account')}</button>
       </div>
       {open ? <DeleteDialog account={account} onClose={() => setOpen(false)} onDeleted={onDeleted} /> : null}

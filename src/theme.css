@@ -259,3 +259,13 @@ html.native .sidebar { padding-top: calc(18px + env(safe-area-inset-top)); paddi
 html.native .notification-popover { top: calc(68px + env(safe-area-inset-top)); }
 html.native .x3d-dialog, html.native .video-dialog { max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 .app-shell .options-heading { gap: 14px; } .app-shell .options-heading > * { min-width: 0; } .app-shell .options-heading > :last-child:not(:first-child) { flex: none; max-width: 40%; text-align: end; }
+.number-sources { min-width: 0; font-size: 14px; line-height: 1.5; text-align: start; }
+.number-sources summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--text); font-weight: 600; }
+.number-sources summary::after { content: ''; width: 8px; height: 8px; flex: none; margin-inline-start: auto; margin-inline-end: 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.number-sources[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.number-sources ul { margin: 0; padding: 0; list-style: none; }
+.number-sources li { padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.number-sources li p { margin: 2px 0 0; color: var(--muted); font-size: inherit; line-height: inherit; }
+.number-sources li a { min-height: 44px; display: inline-flex; align-items: center; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.sources-card { padding: 8px 20px; }
+.auth-links a { text-decoration: none; }
